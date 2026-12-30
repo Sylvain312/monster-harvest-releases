@@ -1,11 +1,11 @@
 {
-  "webVersion": 50,
-  "apkVersionCode": 50,
-  "apkVersionName": "1.50",
+  "webVersion": 51,
+  "apkVersionCode": 51,
+  "apkVersionName": "1.51",
   "htmlUrl": "https://raw.githubusercontent.com/Sylvain312/monster-harvest-releases/main/Monster-Harvest-Tycoon.html",
-  "htmlSha256": "9ea9083510cf7fdea57af6e8003838b9f99b2de41ef3f77b89a867512cfd10a7",
+  "htmlSha256": "a913271b0d182e76cff43b95f4276077e2fe9a8623080177d6f04b7d67c52184",
   "apkUrl": "https://raw.githubusercontent.com/Sylvain312/monster-harvest-releases/main/Monster-Harvest-Tycoon.apk",
-  "apkSha256": "7b9203f25f0a084ef8fa06594733083513f1faf85a8cb54806c662d71747da04",
-  "notes": "Hybrid auto-updater (silent OTA + 1-tap APK) + two-character icon + Imperial & Mascot skins",
-  "updatedAt": "2026-12-30T08:45:18Z"
+  "apkSha256": "911c11efe7d287fc5013855318024a43e1135c633e0f992ca8be0c2d17515fa6",
+  "notes": "Online 2-Player Co-op Mode (Hybrid WebRTC P2P + Supabase Realtime, Partner Field Revive, Duo Elemental Reactions & Quick Pings)",
+  "updatedAt": "2026-12-30T12:37:12Z"
 }

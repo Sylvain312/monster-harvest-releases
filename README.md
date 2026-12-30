@@ -2,6 +2,6 @@
 
 Public release artifacts & OTA update feed for the Android app.
 
-- **Latest Web Version:** `v50`
-- **Latest APK Version:** `v1.50` (`versionCode 50`)
-- **Notes:** Hybrid auto-updater (silent OTA + 1-tap APK) + two-character icon + Imperial & Mascot skins
+- **Latest Web Version:** `v51`
+- **Latest APK Version:** `v1.51` (`versionCode 51`)
+- **Notes:** Online 2-Player Co-op Mode (Hybrid WebRTC P2P + Supabase Realtime, Partner Field Revive, Duo Elemental Reactions & Quick Pings)
