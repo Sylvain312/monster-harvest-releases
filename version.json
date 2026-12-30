@@ -1,11 +1,11 @@
 {
-  "webVersion": 51,
-  "apkVersionCode": 51,
-  "apkVersionName": "1.51",
+  "webVersion": 52,
+  "apkVersionCode": 52,
+  "apkVersionName": "1.52",
   "htmlUrl": "https://raw.githubusercontent.com/Sylvain312/monster-harvest-releases/main/Monster-Harvest-Tycoon.html",
-  "htmlSha256": "a913271b0d182e76cff43b95f4276077e2fe9a8623080177d6f04b7d67c52184",
+  "htmlSha256": "78264243644ab31f1bcbd2b5876225b5d48d3388db4d80086abe270b9dfa5260",
   "apkUrl": "https://raw.githubusercontent.com/Sylvain312/monster-harvest-releases/main/Monster-Harvest-Tycoon.apk",
-  "apkSha256": "911c11efe7d287fc5013855318024a43e1135c633e0f992ca8be0c2d17515fa6",
-  "notes": "Online 2-Player Co-op Mode (Hybrid WebRTC P2P + Supabase Realtime, Partner Field Revive, Duo Elemental Reactions & Quick Pings)",
-  "updatedAt": "2026-12-30T12:37:12Z"
+  "apkSha256": "769f8f57cf5b61d1cc2deeeee469dbe7e9bb6bbe5ad4f91ec665d7780200b795",
+  "notes": "Co-op 2.0: Expanded 5800x5000 Co-op World, Dual-Pad Vaults & Duo Frenzy, Elite Affixes, 2P Raid Boss Mechanics & Protocol v2",
+  "updatedAt": "2026-12-30T15:45:28Z"
 }

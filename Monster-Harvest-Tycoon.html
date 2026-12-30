@@ -2176,6 +2176,66 @@ body.coop-active .coop-btn {
   background: rgba(127, 29, 29, 0.7);
 }
 
+/* Co-op 2.0 Ultra-Compact Status Cue Pills (strictly hidden unless body.coop-active AND .active) */
+.coop-hud-cluster {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 6px;
+  row-gap: 0;
+  margin-top: -6px;
+  max-width: 92vw;
+  pointer-events: none;
+}
+
+body.coop-active .coop-hud-cluster {
+  display: flex;
+}
+
+.coop-cue-pill,
+.coop-cue-pill[hidden] {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.25px;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.44);
+}
+
+body.coop-active .coop-cue-pill.active {
+  display: inline-flex;
+}
+
+.coop-frenzy-pill {
+  background: rgba(54, 34, 6, 0.96);
+  border: 2px solid #facc15;
+  color: #fef08a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 12px rgba(250, 204, 21, 0.32);
+}
+
+.coop-vault-alert {
+  background: rgba(8, 44, 46, 0.96);
+  border: 2px solid #2dd4bf;
+  color: #a7f3d0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 12px rgba(45, 212, 191, 0.34);
+  animation: coopVaultPulse 1.15s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes coopVaultPulse {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.035); opacity: 1; }
+}
+
 /* Slim Network & Join Boss Banners */
 .coop-banner {
   position: fixed;
@@ -2652,12 +2712,56 @@ body.coop-active .coop-btn {
   .coop-slots {
     grid-template-columns: 1fr;
   }
+  /* Keep Co-op status pills left of top-right portrait minimap (x: w-112..w, y: 148..240) */
+  .coop-hud-cluster {
+    align-self: flex-start;
+    justify-content: flex-start;
+    max-width: calc(100% - 114px);
+  }
+  .coop-cue-pill {
+    padding: 3px 9px;
+    font-size: 10.5px;
+    border-width: 1.5px;
+  }
+}
+
+/* Mobile Narrow Portrait (390x844) Co-op Status Pills */
+@media (max-width: 480px) {
+  .coop-hud-cluster {
+    align-self: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: calc(100% - 114px);
+    margin-top: -5px;
+  }
+  .coop-cue-pill {
+    margin-top: 4px;
+    padding: 3px 8px;
+    font-size: 10px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 /* Mobile Landscape & Short Viewport Co-op Adjustments */
 @media (max-height: 520px), (max-width: 940px) and (orientation: landscape) {
   body.coop-active #btnReset {
     display: none;
+  }
+  .coop-hud-cluster {
+    align-self: center;
+    justify-content: center;
+    flex-direction: row;
+    max-width: 44vw;
+    margin-top: -3px;
+  }
+  .coop-cue-pill {
+    margin-top: 3px;
+    padding: 2px 8px;
+    font-size: 9.5px;
+    border-width: 1.5px;
   }
   .coop-status-pill {
     height: 34px;
@@ -2757,6 +2861,14 @@ body.coop-active .coop-btn {
           <div class="boss-posture-fill" id="bossPostureFill"></div>
         </div>
       </div>
+      <div class="coop-hud-cluster" id="coopHudCluster">
+        <div class="coop-cue-pill coop-frenzy-pill" id="coopFrenzyPill" hidden>
+          <span id="coopFrenzyText">⚡ DUO FRENZY 25s</span>
+        </div>
+        <div class="coop-cue-pill coop-vault-alert" id="coopVaultAlert" hidden>
+          <span id="coopVaultAlertText">🔑 Partner on Vault Plate!</span>
+        </div>
+      </div>
     </div>
 
     <div class="hud-right">
@@ -2800,7 +2912,7 @@ body.coop-active .coop-btn {
           </div>
           <div class="audio-row settings-actions-row" id="androidUpdateRow" hidden>
             <button class="audio-toggle-btn" id="btnCheckUpdate">☁️ Check Updates</button>
-            <span class="audio-pct" id="appVersionBadge">v51</span>
+            <span class="audio-pct" id="appVersionBadge">v52</span>
           </div>
         </div>
       </div>
@@ -4268,25 +4380,74 @@ const CONFIG = {
   COOP_NET: {
     supabaseUrl: 'https://xytlowqgxotxmcldepen.supabase.co',
     supabaseKey: 'sb_publishable_xFmiYHtzR1P5rp4zitMrIA_rk2xULlt',
-    protocolVersion: 1
+    protocolVersion: 2
   },
 
-  // 2-Player Online Co-op Scaling, Revive, Duo Elemental Reactions & Quick Pings
+  // 2-Player Online Co-op Scaling, Bot Caps, Elite Affixes, Raid Mechanics, Vaults, Revive, Duo Reactions & Pings
   COOP_CONFIG: {
     SCALE: {
-      mobHp: 1.35,
-      mobDmg: 1.0,
-      maxMonsters: 1.4,
-      spawnInterval: 0.72,
-      furyKills: 18,
-      bossHp: 1.65,
-      bossDmg: 1.1,
-      bossPosture: 1.55,
-      bossMinionBonus: 1,
-      bossLootMult: 1.5,
-      weHp: 1.75,
-      wePosture: 1.6,
-      weAnchorHp: 1.5
+      mobHp: 1.95,
+      mobDmg: 1.18,
+      botCoopDmgMitigation: 0.78,
+      maxMonsters: 1.6,
+      spawnInterval: 0.62,
+      furyKills: 22,
+      bossHp: 2.25,
+      bossDmg: 1.22,
+      bossPosture: 2.05,
+      bossMinionBonus: 2,
+      bossLootMult: 1.6,
+      eliteLootMult: 1.45,
+      weHp: 2.45,
+      wePosture: 2.15,
+      weAnchorHp: 2.0,
+      weAnchorCount: 4
+    },
+    BOT_CAPS: {
+      extraHunters: 2,
+      extraCollectors: 2
+    },
+    AFFIXES: {
+      outerChance: 0.22,
+      sanctumChance: 0.42,
+      flankFrontMult: 0.55,
+      flankBackMult: 1.5,
+      flankArcRad: 1.92,
+      linkRange: 420,
+      linkDrMult: 0.75,
+      linkWindowSec: 4.0,
+      linkBonusRefined: 2,
+      polarityDrMult: 0.55,
+      polarityStunSec: 1.8,
+      crushWindowSec: 2.5,
+      crushBonusDmg: 0.25,
+      crushPostureBonus: 0.20
+    },
+    RAID: {
+      soakRadius: 70,
+      soakSpacing: 360,
+      soakDuration: 4.8,
+      soakCooldown: 15.0,
+      soakPosturePct: 0.35,
+      soakStaggerSec: 1.5,
+      soakUltBonus: 12,
+      soakMissDmgPct: 0.20,
+      rivalInterval: 14.0,
+      rivalDuration: 5.0,
+      rivalBonusDmg: 0.25,
+      rivalTauntSec: 5.0,
+      rivalInterceptUlt: 10
+    },
+    VAULT: {
+      holdBothSec: 1.8,
+      holdSoloFallbackSec: 4.0,
+      cooldownSec: 90,
+      frenzySec: 25,
+      frenzyGoldMult: 1.25,
+      frenzyDmgMult: 1.20,
+      baseRefinedDrops: 6,
+      essenceDrop: 2,
+      wardenShardChance: 0.45
     },
     REVIVE: {
       bleedoutSec: 15.0,
@@ -4324,6 +4485,677 @@ const CONFIG = {
     ],
     PING_CD: 2.0,
     PING_TTL: 4.0
+  },
+
+  // Expanded Co-op 2.0 World Layout (swapped in ONLY during Co-op Mode; Solo layout remains 100% untouched!)
+  COOP_LAYOUT: {
+    WORLD_W: 5800,
+    WORLD_H: 5000,
+    BASE_X: 2900,
+    BASE_Y: 2500,
+
+    // Expanded Central Hub (1200 x 1200)
+    BASE_RECT: { x: 2300, y: 1900, w: 1200, h: 1200 },
+
+    // Expanded Final Boss Arena (1560 x 1280, clean 80px gap east of Shadow Rift)
+    BOSS_ARENA: {
+      x: 3880, y: 3340, w: 1560, h: 1280,
+      hubPortalPos: { x: 3370, y: 2020, r: 42 },
+      arenaSpawnPos: { x: 4120, y: 3980 },
+      returnPortalPos: { x: 3980, y: 3980, r: 38 },
+      bossSpawnPos: { x: 4880, y: 3980 },
+      portalCost: 2000000
+    },
+
+    // 4 Expanded Hunting Zones (E/W 1800x1180, N/S 1800x1380 — clean 50px gaps, 40px bridges)
+    ZONES: [
+      {
+        id: 'meadow',
+        name: 'Slime Meadow',
+        unlockCost: 0,
+        sanctumCost: 450,
+        sanctumSplit: 'east',
+        x: 3540, y: 1910, w: 1800, h: 1180,
+        bridge: { x: 3500, y: 2370, w: 40, h: 260 },
+        refineryId: 'refinery_meadow',
+        refineryPos: { x: 3630, y: 2500 },
+        apexType: 'apexSlime',
+        groundColor: '#3f7d44',
+        accentColor: '#4f9354',
+        borderColor: '#2d5a31',
+        gatePos: null,
+        monsterPool: [
+          { type: 'slime', weight: 60 },
+          { type: 'slimeSpitter', weight: 25 },
+          { type: 'slimeBrute', weight: 15 }
+        ],
+        maxMonsters: 16,
+        spawnInterval: 1.35,
+        botColor: '#4ade80'
+      },
+      {
+        id: 'ember',
+        name: 'Ember Wastes',
+        unlockCost: 2500,
+        sanctumCost: 3200,
+        sanctumSplit: 'north',
+        requiresZone: 'meadow',
+        requiresTier: 3,
+        x: 2000, y: 480, w: 1800, h: 1380,
+        bridge: { x: 2770, y: 1860, w: 260, h: 40 },
+        refineryId: 'refinery_ember',
+        refineryPos: { x: 2900, y: 1770 },
+        apexType: 'apexDemon',
+        groundColor: '#6b3a2e',
+        accentColor: '#7f4435',
+        borderColor: '#4c261d',
+        gatePos: { x: 2900, y: 1942 },
+        monsterPool: [
+          { type: 'imp', weight: 55 },
+          { type: 'emberMage', weight: 28 },
+          { type: 'magmaBrute', weight: 17 }
+        ],
+        maxMonsters: 15,
+        spawnInterval: 1.6,
+        botColor: '#fb923c'
+      },
+      {
+        id: 'crystal',
+        name: 'Crystal Cavern',
+        unlockCost: 25000,
+        sanctumCost: 28000,
+        sanctumSplit: 'west',
+        requiresZone: 'ember',
+        requiresTier: 3,
+        x: 460, y: 1910, w: 1800, h: 1180,
+        bridge: { x: 2260, y: 2370, w: 40, h: 260 },
+        refineryId: 'refinery_crystal',
+        refineryPos: { x: 2170, y: 2500 },
+        apexType: 'apexColossus',
+        groundColor: '#244b66',
+        accentColor: '#2d5e80',
+        borderColor: '#183448',
+        gatePos: { x: 2342, y: 2500 },
+        monsterPool: [
+          { type: 'golem', weight: 55 },
+          { type: 'prismSniper', weight: 28 },
+          { type: 'crystalTitan', weight: 17 }
+        ],
+        maxMonsters: 14,
+        spawnInterval: 1.9,
+        botColor: '#38bdf8'
+      },
+      {
+        id: 'void',
+        name: 'Shadow Rift',
+        unlockCost: 180000,
+        sanctumCost: 160000,
+        sanctumSplit: 'south',
+        requiresZone: 'crystal',
+        requiresTier: 3,
+        x: 2000, y: 3140, w: 1800, h: 1380,
+        bridge: { x: 2770, y: 3100, w: 260, h: 40 },
+        refineryId: 'refinery_void',
+        refineryPos: { x: 2900, y: 3230 },
+        apexType: 'apexReaper',
+        groundColor: '#2e1d47',
+        accentColor: '#3b255c',
+        borderColor: '#1c102e',
+        gatePos: { x: 2900, y: 3058 },
+        monsterPool: [
+          { type: 'voidling', weight: 50 },
+          { type: 'voidWeaver', weight: 35 },
+          { type: 'voidCantor', weight: 15 }
+        ],
+        maxMonsters: 13,
+        spawnInterval: 2.1,
+        hasBoss: true,
+        botColor: '#c084fc'
+      }
+    ],
+
+    // 4 Market Stalls positioned cleanly near each Hub bridge
+    SELL_STALLS: [
+      {
+        id: 'stall_meadow',
+        zone: 'meadow',
+        name: 'Slime Stand',
+        accepts: ['slime'],
+        icon: '🟢',
+        color: '#4ade80',
+        darkColor: '#166534',
+        x: 3380, y: 2500, r: 46,
+        upgX: 3380, upgY: 2615, upgR: 34,
+        baseUpgradeCost: 45,
+        upgradeCostScale: 1.65,
+        maxLevel: 8
+      },
+      {
+        id: 'stall_ember',
+        zone: 'ember',
+        name: 'Ember Forge',
+        accepts: ['ember'],
+        icon: '🔥',
+        color: '#fb923c',
+        darkColor: '#9a3412',
+        x: 2900, y: 2040, r: 46,
+        upgX: 3015, upgY: 2040, upgR: 34,
+        baseUpgradeCost: 190,
+        upgradeCostScale: 1.7,
+        maxLevel: 8
+      },
+      {
+        id: 'stall_crystal',
+        zone: 'crystal',
+        name: 'Prism Shop',
+        accepts: ['crystal'],
+        icon: '💎',
+        color: '#38bdf8',
+        darkColor: '#075985',
+        x: 2420, y: 2500, r: 46,
+        upgX: 2420, upgY: 2615, upgR: 34,
+        baseUpgradeCost: 680,
+        upgradeCostScale: 1.72,
+        maxLevel: 8
+      },
+      {
+        id: 'stall_void',
+        zone: 'void',
+        name: 'Void Bazaar',
+        accepts: ['void', 'relic'],
+        icon: '🔮',
+        color: '#c084fc',
+        darkColor: '#581c87',
+        x: 2900, y: 2960, r: 46,
+        upgX: 3015, upgY: 2960, upgR: 34,
+        baseUpgradeCost: 2200,
+        upgradeCostScale: 1.75,
+        maxLevel: 8
+      }
+    ],
+
+    // 16 Squad Recruit Pads flanking each zone entrance (cleared from refineries & War Bells)
+    RECRUIT_PADS: [
+      {
+        id: 'recruit_hunter_meadow',
+        unitType: 'hunter',
+        zone: 'meadow',
+        label: 'Meadow Hunters',
+        sublabel: '+1 Slime Slayer',
+        icon: '⚔️',
+        color: '#4ade80',
+        x: 3640, y: 2315, r: 38,
+        baseCost: 65,
+        costScale: 1.42,
+        maxCount: 10
+      },
+      {
+        id: 'recruit_collector_meadow',
+        unitType: 'collector',
+        zone: 'meadow',
+        label: 'Meadow Bots',
+        sublabel: '+1 Slime Collector',
+        icon: '🤖',
+        color: '#2dd4bf',
+        x: 3640, y: 2685, r: 38,
+        baseCost: 55,
+        costScale: 1.48,
+        maxCount: 6
+      },
+      {
+        id: 'recruit_hunter_ember',
+        unitType: 'hunter',
+        zone: 'ember',
+        label: 'Ember Hunters',
+        sublabel: '+1 Imp Slayer',
+        icon: '⚔️',
+        color: '#fb923c',
+        x: 2730, y: 1765, r: 38,
+        baseCost: 220,
+        costScale: 1.42,
+        maxCount: 10
+      },
+      {
+        id: 'recruit_collector_ember',
+        unitType: 'collector',
+        zone: 'ember',
+        label: 'Ember Bots',
+        sublabel: '+1 Coal Collector',
+        icon: '🤖',
+        color: '#2dd4bf',
+        x: 3070, y: 1765, r: 38,
+        baseCost: 195,
+        costScale: 1.48,
+        maxCount: 6
+      },
+      {
+        id: 'recruit_hunter_crystal',
+        unitType: 'hunter',
+        zone: 'crystal',
+        label: 'Crystal Hunters',
+        sublabel: '+1 Golem Slayer',
+        icon: '⚔️',
+        color: '#38bdf8',
+        x: 2160, y: 2315, r: 38,
+        baseCost: 920,
+        costScale: 1.42,
+        maxCount: 10
+      },
+      {
+        id: 'recruit_collector_crystal',
+        unitType: 'collector',
+        zone: 'crystal',
+        label: 'Crystal Bots',
+        sublabel: '+1 Prism Collector',
+        icon: '🤖',
+        color: '#2dd4bf',
+        x: 2160, y: 2685, r: 38,
+        baseCost: 820,
+        costScale: 1.48,
+        maxCount: 6
+      },
+      {
+        id: 'recruit_hunter_void',
+        unitType: 'hunter',
+        zone: 'void',
+        label: 'Void Hunters',
+        sublabel: '+1 Rift Slayer',
+        icon: '⚔️',
+        color: '#c084fc',
+        x: 2730, y: 3235, r: 38,
+        baseCost: 3400,
+        costScale: 1.42,
+        maxCount: 10
+      },
+      {
+        id: 'recruit_collector_void',
+        unitType: 'collector',
+        zone: 'void',
+        label: 'Void Bots',
+        sublabel: '+1 Void Collector',
+        icon: '🤖',
+        color: '#2dd4bf',
+        x: 3070, y: 3235, r: 38,
+        baseCost: 3000,
+        costScale: 1.48,
+        maxCount: 6
+      },
+      {
+        id: 'recruit_ranger_meadow',
+        unitType: 'ranger',
+        zone: 'meadow',
+        minTier: 5,
+        label: 'Meadow Rangers',
+        sublabel: 'Ranged Archer (T5+)',
+        icon: '🏹',
+        color: '#a3e635',
+        x: 3765, y: 2315, r: 36,
+        baseCost: 420,
+        costScale: 1.5,
+        maxCount: 5
+      },
+      {
+        id: 'recruit_ranger_ember',
+        unitType: 'ranger',
+        zone: 'ember',
+        minTier: 5,
+        label: 'Ember Rangers',
+        sublabel: 'Ranged Archer (T5+)',
+        icon: '🏹',
+        color: '#f97316',
+        x: 2615, y: 1765, r: 36,
+        baseCost: 1400,
+        costScale: 1.5,
+        maxCount: 5
+      },
+      {
+        id: 'recruit_ranger_crystal',
+        unitType: 'ranger',
+        zone: 'crystal',
+        minTier: 5,
+        label: 'Crystal Rangers',
+        sublabel: 'Ranged Archer (T5+)',
+        icon: '🏹',
+        color: '#38bdf8',
+        x: 2035, y: 2315, r: 36,
+        baseCost: 5500,
+        costScale: 1.5,
+        maxCount: 5
+      },
+      {
+        id: 'recruit_ranger_void',
+        unitType: 'ranger',
+        zone: 'void',
+        minTier: 5,
+        label: 'Void Rangers',
+        sublabel: 'Ranged Archer (T5+)',
+        icon: '🏹',
+        color: '#e879f9',
+        x: 2615, y: 3235, r: 36,
+        baseCost: 18000,
+        costScale: 1.5,
+        maxCount: 5
+      },
+      {
+        id: 'recruit_healer_meadow',
+        unitType: 'healer',
+        zone: 'meadow',
+        minTier: 10,
+        label: 'Meadow Medics',
+        sublabel: 'Heals Squad (T10+)',
+        icon: '💚',
+        color: '#34d399',
+        x: 3765, y: 2685, r: 36,
+        baseCost: 1200,
+        costScale: 1.6,
+        maxCount: 3
+      },
+      {
+        id: 'recruit_healer_ember',
+        unitType: 'healer',
+        zone: 'ember',
+        minTier: 10,
+        label: 'Ember Medics',
+        sublabel: 'Heals Squad (T10+)',
+        icon: '💚',
+        color: '#34d399',
+        x: 3185, y: 1765, r: 36,
+        baseCost: 3800,
+        costScale: 1.6,
+        maxCount: 3
+      },
+      {
+        id: 'recruit_healer_crystal',
+        unitType: 'healer',
+        zone: 'crystal',
+        minTier: 10,
+        label: 'Crystal Medics',
+        sublabel: 'Heals Squad (T10+)',
+        icon: '💚',
+        color: '#34d399',
+        x: 2035, y: 2685, r: 36,
+        baseCost: 14000,
+        costScale: 1.6,
+        maxCount: 3
+      },
+      {
+        id: 'recruit_healer_void',
+        unitType: 'healer',
+        zone: 'void',
+        minTier: 10,
+        label: 'Void Medics',
+        sublabel: 'Heals Squad (T10+)',
+        icon: '💚',
+        color: '#34d399',
+        x: 3185, y: 3235, r: 36,
+        baseCost: 45000,
+        costScale: 1.6,
+        maxCount: 3
+      }
+    ],
+
+    // 4 Zone Refineries + Hub Abyssal Portal
+    BUILD_PADS: [
+      {
+        id: 'refinery_meadow',
+        type: 'refinery',
+        zone: 'meadow',
+        label: 'Slime Refinery',
+        sublabel: '2.7x + Conveyor Belt!',
+        x: 3630, y: 2500, r: 40,
+        cost: 185,
+        color: '#4ade80',
+        requires: null
+      },
+      {
+        id: 'refinery_ember',
+        type: 'refinery',
+        zone: 'ember',
+        label: 'Ember Refinery',
+        sublabel: '2.7x + Conveyor Belt!',
+        x: 2900, y: 1770, r: 40,
+        cost: 520,
+        color: '#fb923c',
+        requires: 'zone_ember'
+      },
+      {
+        id: 'refinery_crystal',
+        type: 'refinery',
+        zone: 'crystal',
+        label: 'Crystal Refinery',
+        sublabel: '2.7x + Conveyor Belt!',
+        x: 2170, y: 2500, r: 40,
+        cost: 1650,
+        color: '#38bdf8',
+        requires: 'zone_crystal'
+      },
+      {
+        id: 'refinery_void',
+        type: 'refinery',
+        zone: 'void',
+        label: 'Void Refinery',
+        sublabel: '2.7x + Conveyor Belt!',
+        x: 2900, y: 3230, r: 40,
+        cost: 5200,
+        color: '#c084fc',
+        requires: 'zone_void'
+      },
+      {
+        id: 'abyssal_portal',
+        type: 'portal',
+        zone: 'hub',
+        label: 'Abyssal Portal',
+        sublabel: 'FINAL BOSS · Rec: PB Lv.18+',
+        x: 3370, y: 2020, r: 42,
+        cost: 2000000,
+        color: '#f43f5e',
+        requires: null
+      }
+    ],
+
+    // 7 Hub Upgrade Pads symmetrically centered around Co-op BASE_X/BASE_Y (2900, 2500)
+    UPGRADE_PADS: [
+      {
+        id: 'upg_damage',
+        stat: 'damage',
+        label: 'Power Blade',
+        sublabel: '+6, +7... DMG (×1.10 /5 Lv)',
+        icon: '⚔️',
+        color: '#38bdf8',
+        x: 3025, y: 2395, r: 35,
+        baseCost: 25,
+        costScale: 2.03,
+        maxLevel: Infinity
+      },
+      {
+        id: 'upg_vitality',
+        stat: 'vitality',
+        label: 'Vitality',
+        sublabel: '+100+ HP · +5% Res /5 Lv',
+        icon: '❤️',
+        color: '#ef4444',
+        x: 3065, y: 2500, r: 35,
+        baseCost: 30,
+        costScale: 1.96,
+        maxLevel: Infinity
+      },
+      {
+        id: 'upg_weapon',
+        stat: 'weapon',
+        label: 'Weapon Forge',
+        sublabel: 'Unlock New Weapon',
+        icon: '🗡️',
+        color: '#fb923c',
+        x: 2775, y: 2395, r: 35,
+        costs: [650, 3500, 15000, 55000, 180000, 500000, 1350000, 2400000, 5200000, 11000000, 20000000],
+        maxLevel: 11
+      },
+      {
+        id: 'upg_move_speed',
+        stat: 'moveSpeed',
+        label: 'Turbo Boots',
+        sublabel: '+10% Speed (up to 100%)',
+        icon: '👟',
+        color: '#facc15',
+        x: 2735, y: 2500, r: 34,
+        baseCost: 30,
+        costScale: 2.15,
+        maxLevel: 10
+      },
+      {
+        id: 'upg_magnet',
+        stat: 'magnet',
+        label: 'Loot Magnet',
+        sublabel: '+Pickup Radius',
+        icon: '🧲',
+        color: '#2dd4bf',
+        x: 2775, y: 2605, r: 34,
+        baseCost: 35,
+        costScale: 2.3,
+        maxLevel: 6
+      },
+      {
+        id: 'upg_capacity',
+        stat: 'capacity',
+        label: 'Backpack Size',
+        sublabel: '+8 Loot Slots',
+        icon: '🎒',
+        color: '#4ade80',
+        x: 2900, y: 2640, r: 34,
+        baseCost: 20,
+        costScale: 2.15,
+        maxLevel: 10
+      },
+      {
+        id: 'upg_gold_mult',
+        stat: 'goldMult',
+        label: 'Market Haggle',
+        sublabel: '+20% All руб.',
+        icon: '💰',
+        color: '#fde047',
+        x: 3025, y: 2605, r: 34,
+        baseCost: 150,
+        costScale: 2.45,
+        maxLevel: 8
+      }
+    ],
+
+    // 9 Biome Interactive Landmarks (1:1 IDs/properties, cleared from Vaults & Sanctum gates)
+    LANDMARKS: [
+      { id: 'dew_1', zone: 'meadow', kind: 'dew', icon: '💧', label: 'Dew Spring', x: 4160, y: 2820, r: 30, cd: 12, color: '#4ade80' },
+      { id: 'dew_2', zone: 'meadow', kind: 'dew', icon: '💧', label: 'Dew Spring', x: 4960, y: 2340, r: 30, cd: 12, color: '#4ade80' },
+      { id: 'vent_1', zone: 'ember', kind: 'vent', icon: '🌋', label: 'Magma Vent', x: 2420, y: 1420, r: 32, cd: 14, color: '#fb923c' },
+      { id: 'vent_2', zone: 'ember', kind: 'vent', icon: '🌋', label: 'Magma Vent', x: 3260, y: 760, r: 32, cd: 14, color: '#fb923c' },
+      { id: 'pylon_1', zone: 'crystal', kind: 'pylon', icon: '💎', label: 'Prism Pylon', x: 1680, y: 2180, r: 30, cd: 12, color: '#38bdf8' },
+      { id: 'pylon_2', zone: 'crystal', kind: 'pylon', icon: '💎', label: 'Prism Pylon', x: 840, y: 2660, r: 30, cd: 12, color: '#38bdf8' },
+      { id: 'obelisk_1', zone: 'void', kind: 'obelisk', icon: '🔮', label: 'Null Obelisk', x: 3380, y: 3560, r: 30, cd: 15, color: '#c084fc' },
+      { id: 'obelisk_2', zone: 'void', kind: 'obelisk', icon: '🔮', label: 'Null Obelisk', x: 2480, y: 4220, r: 30, cd: 15, color: '#c084fc' },
+      { id: 'obelisk_3', zone: 'void', kind: 'obelisk', icon: '🔮', label: 'Null Obelisk', x: 3320, y: 4220, r: 30, cd: 15, color: '#c084fc' }
+    ],
+
+    // 4 Hub Monuments (1:1 IDs, prices, essences & stats with weapons-data.js HUB_MONUMENTS)
+    HUB_MONUMENTS: [
+      {
+        id: 'mon_alchemy',
+        name: 'Meadow Alchemy Spire',
+        icon: '🟢',
+        color: '#4ade80',
+        x: 2440, y: 2050, r: 38,
+        maxLevel: 5,
+        baseGold: 12000,
+        goldScale: 3.4,
+        essences: { royal: 6, solar: 4 },
+        essenceScale: 2.2,
+        effectDesc: '+12% Refinery Value / Lv'
+      },
+      {
+        id: 'mon_foundry',
+        name: 'Ember Foundry Obelisk',
+        icon: '🔥',
+        color: '#fb923c',
+        x: 3360, y: 2950, r: 38,
+        maxLevel: 5,
+        baseGold: 45000,
+        goldScale: 3.5,
+        essences: { solar: 8, star: 5 },
+        essenceScale: 2.2,
+        effectDesc: '+15% Ult Rate & +5% Boss Pen / Lv'
+      },
+      {
+        id: 'mon_conduit',
+        name: 'Crystal Conduit Pillar',
+        icon: '💎',
+        color: '#38bdf8',
+        x: 2440, y: 2950, r: 38,
+        maxLevel: 5,
+        baseGold: 140000,
+        goldScale: 3.6,
+        essences: { star: 10, astral: 6 },
+        essenceScale: 2.2,
+        effectDesc: '+15% Belt Speed & +15% Essence / Lv'
+      },
+      {
+        id: 'mon_sovereign',
+        name: 'Astral Sovereign Monolith',
+        icon: '🔮',
+        color: '#c084fc',
+        x: 3360, y: 2225, r: 40,
+        maxLevel: 5,
+        baseGold: 450000,
+        goldScale: 3.8,
+        essences: { royal: 10, solar: 10, star: 10, astral: 10 },
+        essenceScale: 2.3,
+        effectDesc: '+15% All руб. & +8% Boss Essence / Lv'
+      }
+    ],
+
+    // 4 Dual-Pad Co-op Raid Vaults (strictly inside each zone's Outer Frontier wing)
+    COOP_VAULTS: [
+      {
+        id: 'vault_meadow',
+        zone: 'meadow',
+        alcoveRect: { x: 4040, y: 1940, w: 420, h: 280 },
+        x: 4250, y: 2080,
+        plateA: { x: 4145, y: 2080, r: 40 },
+        plateB: { x: 4355, y: 2080, r: 40 },
+        wardenType: 'slimeBrute',
+        color: '#4ade80',
+        darkColor: '#166534'
+      },
+      {
+        id: 'vault_ember',
+        zone: 'ember',
+        alcoveRect: { x: 3320, y: 1200, w: 420, h: 280 },
+        x: 3530, y: 1340,
+        plateA: { x: 3425, y: 1340, r: 40 },
+        plateB: { x: 3635, y: 1340, r: 40 },
+        wardenType: 'magmaBrute',
+        color: '#fb923c',
+        darkColor: '#9a3412'
+      },
+      {
+        id: 'vault_crystal',
+        zone: 'crystal',
+        alcoveRect: { x: 1340, y: 2780, w: 420, h: 280 },
+        x: 1550, y: 2920,
+        plateA: { x: 1445, y: 2920, r: 40 },
+        plateB: { x: 1655, y: 2920, r: 40 },
+        wardenType: 'crystalTitan',
+        color: '#38bdf8',
+        darkColor: '#075985'
+      },
+      {
+        id: 'vault_void',
+        zone: 'void',
+        alcoveRect: { x: 2060, y: 3440, w: 420, h: 280 },
+        x: 2270, y: 3580,
+        plateA: { x: 2165, y: 3580, r: 40 },
+        plateB: { x: 2375, y: 3580, r: 40 },
+        wardenType: 'voidCantor',
+        color: '#c084fc',
+        darkColor: '#581c87'
+      }
+    ]
   }
 };
 
@@ -9496,15 +10328,31 @@ if (typeof window !== 'undefined') {
     list.sort((a, b) => (a.color < b.color ? -1 : a.color > b.color ? 1 : 0));
   }
 
+  const BIOME_TILE_SIZE = 1024;
+
+  function clearBiomeCaches() {
+    const keys = Object.keys(biomeState.cache);
+    for (let i = 0; i < keys.length; i++) {
+      const entry = biomeState.cache[keys[i]];
+      if (entry && entry.canvas) {
+        entry.canvas.width = 0;
+        entry.canvas.height = 0;
+        entry.canvas = null;
+      }
+      delete biomeState.cache[keys[i]];
+    }
+    biomeState.cache = {};
+  }
+
   function initBiomeDecor(zones, bossArena) {
     const zList = resolveZones(zones);
     const arena = resolveBossArena(bossArena);
     const baseRect = resolveBaseRect();
 
+    clearBiomeCaches();
     biomeState.decor = { meadow: [], ember: [], crystal: [], void: [], boss_arena: [] };
     biomeState.motes = { hub: [], meadow: [], ember: [], crystal: [], void: [], boss_arena: [] };
     biomeState.bounds = {};
-    biomeState.cache = {};
 
     const rng = makeRng(20260719);
     const rRange = (a, b) => a + rng() * (b - a);
@@ -9772,9 +10620,19 @@ if (typeof window !== 'undefined') {
     ctx.globalAlpha = prevAlpha;
   }
 
-  function bakeZoneStaticDecor(oc, zoneId, box) {
+  function bakeZoneStaticDecor(oc, zoneId, box, tileX, tileY, tileW, tileH) {
+    const ox = typeof tileX === 'number' ? tileX : box.x;
+    const oy = typeof tileY === 'number' ? tileY : box.y;
+    const ow = typeof tileW === 'number' ? tileW : box.w;
+    const oh = typeof tileH === 'number' ? tileH : box.h;
+    const cullPad = 76;
+    const minX = ox - cullPad;
+    const maxX = ox + ow + cullPad;
+    const minY = oy - cullPad;
+    const maxY = oy + oh + cullPad;
+
     oc.save();
-    oc.translate(-box.x, -box.y);
+    oc.translate(-ox, -oy);
 
     // 1. Subtle biome atmospheric rim & ground contrast wash (baked once at 0ms/frame!)
     oc.fillStyle = 'rgba(8, 15, 24, 0.14)';
@@ -9813,6 +10671,7 @@ if (typeof window !== 'undefined') {
       if (zoneId === 'meadow') {
         for (let i = 0; i < list.length; i++) {
           const g = list[i];
+          if (g.x < minX || g.x > maxX || g.y < minY || g.y > maxY) continue;
           const s = g.scale;
           const lean = Math.sin(g.phase) * 2.5 * s;
           oc.save();
@@ -9854,6 +10713,7 @@ if (typeof window !== 'undefined') {
       } else if (zoneId === 'ember') {
         for (let i = 0; i < list.length; i++) {
           const v = list[i];
+          if (v.x < minX || v.x > maxX || v.y < minY || v.y > maxY) continue;
           oc.save();
           oc.translate(v.x, v.y);
           oc.fillStyle = 'rgba(249, 115, 22, 0.16)';
@@ -9878,6 +10738,7 @@ if (typeof window !== 'undefined') {
       } else if (zoneId === 'crystal') {
         for (let i = 0; i < list.length; i++) {
           const c = list[i];
+          if (c.x < minX || c.x > maxX || c.y < minY || c.y > maxY) continue;
           const s = c.size;
           oc.save();
           oc.translate(c.x, c.y);
@@ -9938,6 +10799,7 @@ if (typeof window !== 'undefined') {
       } else if (zoneId === 'void') {
         for (let i = 0; i < list.length; i++) {
           const v = list[i];
+          if (v.x < minX || v.x > maxX || v.y < minY || v.y > maxY) continue;
           oc.save();
           oc.translate(v.x, v.y);
           oc.rotate(v.angle);
@@ -9986,6 +10848,7 @@ if (typeof window !== 'undefined') {
       } else if (zoneId === 'boss_arena') {
         for (let i = 0; i < list.length; i++) {
           const v = list[i];
+          if (v.x < minX || v.x > maxX || v.y < minY || v.y > maxY) continue;
           oc.save();
           oc.translate(v.x, v.y);
           oc.rotate(v.angle);
@@ -10010,22 +10873,39 @@ if (typeof window !== 'undefined') {
     oc.restore();
   }
 
-  function getZoneGroundCache(zoneId, box) {
-    const existing = biomeState.cache[zoneId];
-    if (existing && existing.w === box.w && existing.h === box.h) {
+  function getZoneGroundCache(zoneId, box, tileCol, tileRow) {
+    const col = tileCol || 0;
+    const row = tileRow || 0;
+    const fullW = Math.max(1, Math.ceil(box.w));
+    const fullH = Math.max(1, Math.ceil(box.h));
+    const offsetX = col * BIOME_TILE_SIZE;
+    const offsetY = row * BIOME_TILE_SIZE;
+    if (offsetX >= fullW || offsetY >= fullH) return null;
+
+    const tw = Math.min(BIOME_TILE_SIZE, fullW - offsetX);
+    const th = Math.min(BIOME_TILE_SIZE, fullH - offsetY);
+    const key = zoneId + '|' + box.x + '|' + box.y + '|' + box.w + '|' + box.h + '|' + col + '|' + row;
+    const existing = biomeState.cache[key];
+    if (existing && existing.canvas && existing.w === tw && existing.h === th) {
       return existing;
     }
     if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
       return null;
     }
     const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.ceil(box.w));
-    c.height = Math.max(1, Math.ceil(box.h));
+    c.width = tw;
+    c.height = th;
     const oc = c.getContext('2d');
-    if (!oc) return null;
-    bakeZoneStaticDecor(oc, zoneId, box);
-    const entry = { canvas: c, x: box.x, y: box.y, w: box.w, h: box.h };
-    biomeState.cache[zoneId] = entry;
+    if (!oc) {
+      c.width = 0;
+      c.height = 0;
+      return null;
+    }
+    const tileX = box.x + offsetX;
+    const tileY = box.y + offsetY;
+    bakeZoneStaticDecor(oc, zoneId, box, tileX, tileY, tw, th);
+    const entry = { canvas: c, x: tileX, y: tileY, w: tw, h: th, col: col, row: row };
+    biomeState.cache[key] = entry;
     return entry;
   }
 
@@ -10098,22 +10978,45 @@ if (typeof window !== 'undefined') {
       return;
     }
 
-    const cached = getZoneGroundCache(zoneId, box);
-    if (cached) {
-      if (hasViewRect) {
-        const sx = Math.max(0, Math.floor(ix0 - box.x));
-        const sy = Math.max(0, Math.floor(iy0 - box.y));
-        const ex = Math.min(cached.canvas.width, Math.ceil(ix1 - box.x));
-        const ey = Math.min(cached.canvas.height, Math.ceil(iy1 - box.y));
-        const sw = ex - sx;
-        const sh = ey - sy;
-        if (sw > 0 && sh > 0) {
-          ctx.drawImage(cached.canvas, sx, sy, sw, sh, box.x + sx, box.y + sy, sw, sh);
+    const fullW = Math.max(1, Math.ceil(box.w));
+    const fullH = Math.max(1, Math.ceil(box.h));
+    const maxCol = Math.max(0, Math.ceil(fullW / BIOME_TILE_SIZE) - 1);
+    const maxRow = Math.max(0, Math.ceil(fullH / BIOME_TILE_SIZE) - 1);
+    const c0 = Math.max(0, Math.floor((ix0 - box.x) / BIOME_TILE_SIZE));
+    const c1 = Math.min(maxCol, Math.floor(Math.max(0, ix1 - box.x - 0.001) / BIOME_TILE_SIZE));
+    const r0 = Math.max(0, Math.floor((iy0 - box.y) / BIOME_TILE_SIZE));
+    const r1 = Math.min(maxRow, Math.floor(Math.max(0, iy1 - box.y - 0.001) / BIOME_TILE_SIZE));
+    let usedFallback = false;
+
+    for (let row = r0; row <= r1; row++) {
+      for (let col = c0; col <= c1; col++) {
+        const tile = getZoneGroundCache(zoneId, box, col, row);
+        if (!tile || !tile.canvas) {
+          usedFallback = true;
+          break;
         }
-      } else {
-        ctx.drawImage(cached.canvas, box.x, box.y);
+        if (hasViewRect) {
+          const tx0 = ix0 > tile.x ? ix0 : tile.x;
+          const ty0 = iy0 > tile.y ? iy0 : tile.y;
+          const tx1 = ix1 < tile.x + tile.w ? ix1 : tile.x + tile.w;
+          const ty1 = iy1 < tile.y + tile.h ? iy1 : tile.y + tile.h;
+          const sx = Math.max(0, Math.floor(tx0 - tile.x));
+          const sy = Math.max(0, Math.floor(ty0 - tile.y));
+          const ex = Math.min(tile.canvas.width, Math.ceil(tx1 - tile.x));
+          const ey = Math.min(tile.canvas.height, Math.ceil(ty1 - tile.y));
+          const sw = ex - sx;
+          const sh = ey - sy;
+          if (sw > 0 && sh > 0) {
+            ctx.drawImage(tile.canvas, sx, sy, sw, sh, tile.x + sx, tile.y + sy, sw, sh);
+          }
+        } else {
+          ctx.drawImage(tile.canvas, tile.x, tile.y);
+        }
       }
-    } else {
+      if (usedFallback) break;
+    }
+
+    if (usedFallback) {
       drawZoneStaticFallback(ctx, zoneId, box, onScreen);
     }
 
@@ -13654,12 +14557,655 @@ if (typeof window !== 'undefined') {
     ctx.restore();
   }
 
+  // ==================== CO-OP 2.0 WORLD RENDERERS (ZERO SHADOWBLUR / ZERO GRADIENTS) ====================
+  function drawCoopVault(ctx, vaultDef, vaultState, nowSec, isUnlocked) {
+    if (!ctx || !vaultDef) return;
+    const t = typeof nowSec === 'number' ? nowSec : (Date.now() * 0.001);
+    const st = vaultState || {};
+    const unlocked = isUnlocked !== false;
+    const cd = typeof st.cd === 'number' && st.cd > 0 ? st.cd : 0;
+    const prog = clamp(typeof st.prog === 'number' ? st.prog : 0, 0, 1);
+    const ready = unlocked && cd <= 0;
+    const hasExplicitAB = (typeof st.aOn === 'boolean' || typeof st.bOn === 'boolean' || typeof st.plateAOn === 'boolean' || typeof st.plateBOn === 'boolean');
+    const plateAOn = ready && (hasExplicitAB ? !!(st.aOn || st.plateAOn) : !!st.p1On);
+    const plateBOn = ready && (hasExplicitAB ? !!(st.bOn || st.plateBOn) : !!st.p2On);
+    const accent = vaultDef.color || '#facc15';
+    const dark = vaultDef.darkColor || '#78350f';
+    const pulse = 0.5 + 0.5 * Math.sin(t * 4.2);
+
+    ctx.save();
+
+    // 1. Raid Alcove Stone Terrace
+    const rect = vaultDef.alcoveRect;
+    if (rect) {
+      ctx.fillStyle = unlocked ? 'rgba(15, 23, 42, 0.72)' : 'rgba(15, 23, 42, 0.45)';
+      ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+      // Outer stone curb + inner carved slab
+      ctx.strokeStyle = unlocked ? '#475569' : '#334155';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(rect.x + 2, rect.y + 2, rect.w - 4, rect.h - 4);
+
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = ready ? (0.24 + pulse * 0.14) : 0.10;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(rect.x + 12, rect.y + 12, rect.w - 24, rect.h - 24);
+      ctx.globalAlpha = 1;
+
+      // Four corner stone bollards
+      const cOff = 18;
+      const corners = [
+        [rect.x + cOff, rect.y + cOff],
+        [rect.x + rect.w - cOff, rect.y + cOff],
+        [rect.x + cOff, rect.y + rect.h - cOff],
+        [rect.x + rect.w - cOff, rect.y + rect.h - cOff]
+      ];
+      for (let i = 0; i < corners.length; i++) {
+        const cx = corners[i][0];
+        const cy = corners[i][1];
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = ready ? accent : '#64748b';
+        ctx.globalAlpha = ready ? (0.55 + pulse * 0.35) : 0.3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.5, 0, TAU);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    const vx = vaultDef.x;
+    const vy = vaultDef.y;
+    const pA = vaultDef.plateA;
+    const pB = vaultDef.plateB;
+
+    // 2. Carved floor conduit channel between plates & chest
+    if (pA && pB) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(vx, vy);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // Active energy beam(s) from lit plates toward chest (and across when both active)
+      if (ready && (plateAOn || plateBOn || prog > 0)) {
+        const drawBeam = function (x1, y1, x2, y2, active) {
+          if (!active) return;
+          ctx.strokeStyle = accent;
+          ctx.globalAlpha = 0.30 + pulse * 0.16;
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.globalAlpha = 0.92;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          // Traveling energy pulse bead
+          const f = (t * 1.9) % 1;
+          const bx = x1 + (x2 - x1) * f;
+          const by = y1 + (y2 - y1) * f;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(bx, by, 4.2, 0, TAU);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        };
+        drawBeam(pA.x, pA.y, vx, vy, plateAOn || prog > 0);
+        drawBeam(pB.x, pB.y, vx, vy, plateBOn || prog > 0);
+      }
+    }
+
+    // 3. Twin Pressure Plates A & B
+    const plates = [
+      { p: pA, on: plateAOn, tag: 'A' },
+      { p: pB, on: plateBOn, tag: 'B' }
+    ];
+    for (let pi = 0; pi < plates.length; pi++) {
+      const item = plates[pi];
+      if (!item.p) continue;
+      const px = item.p.x;
+      const py = item.p.y;
+      const pr = item.p.r || 40;
+
+      // Outer glow ring when lit or pulsing when ready
+      if (item.on) {
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.24 + pulse * 0.12;
+        ctx.beginPath();
+        ctx.arc(px, py, pr + 8, 0, TAU);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Stone socket base
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = item.on ? '#fef08a' : (ready ? accent : '#475569');
+      ctx.lineWidth = item.on ? 3.5 : 2.2;
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner pressure disc
+      ctx.fillStyle = item.on ? accent : (ready ? dark : '#1e293b');
+      ctx.globalAlpha = item.on ? 0.85 : (ready ? (0.48 + pulse * 0.16) : 0.45);
+      ctx.beginPath();
+      ctx.arc(px, py, pr * 0.76, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Inner ring + glyph
+      ctx.strokeStyle = item.on ? '#ffffff' : (ready ? accent : '#64748b');
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(px, py, pr * 0.54, 0, TAU);
+      ctx.stroke();
+
+      if (item.on) {
+        // Crisp vector checkmark
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px - 8, py + 1);
+        ctx.lineTo(px - 2, py + 7);
+        ctx.lineTo(px + 9, py - 7);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = ready ? '#f8fafc' : '#94a3b8';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.tag, px, py + 1);
+      }
+    }
+
+    // 4. Vault Chest at (vx, vy)
+    const shakeX = (ready && prog > 0) ? Math.sin(t * 52) * (2.8 * prog) : 0;
+    const bobY = (ready && prog <= 0) ? Math.sin(t * 2.8) * 2.0 : 0;
+    const cx = vx + shakeX;
+    const cy = vy + bobY;
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.40)';
+    ctx.beginPath();
+    ctx.ellipse(vx, vy + 22, 30, 11, 0, 0, TAU);
+    ctx.fill();
+
+    // Pedestal ring
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = ready ? '#f59e0b' : '#475569';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(vx, vy, 34, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+
+    // Chest body
+    const cw = 42;
+    const ch = 28;
+    const isOpened = unlocked && cd > 0;
+    ctx.fillStyle = !unlocked ? '#334155' : (isOpened ? '#451a03' : '#92400e');
+    ctx.strokeStyle = !unlocked ? '#64748b' : (isOpened ? '#78350f' : '#fbbf24');
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(cx - cw * 0.5, cy - ch * 0.45, cw, ch);
+    ctx.strokeRect(cx - cw * 0.5, cy - ch * 0.45, cw, ch);
+
+    // Chest lid
+    if (isOpened) {
+      // Tilted-back open lid
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(cx - cw * 0.5, cy - ch * 0.85, cw, ch * 0.42);
+      ctx.strokeRect(cx - cw * 0.5, cy - ch * 0.85, cw, ch * 0.42);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - cw * 0.42, cy - ch * 0.36, cw * 0.84, ch * 0.36);
+    } else {
+      ctx.fillStyle = !unlocked ? '#475569' : '#d97706';
+      ctx.fillRect(cx - cw * 0.52, cy - ch * 0.62, cw * 1.04, ch * 0.45);
+      ctx.strokeRect(cx - cw * 0.52, cy - ch * 0.62, cw * 1.04, ch * 0.45);
+
+      // Gold trim bands
+      ctx.fillStyle = !unlocked ? '#94a3b8' : '#fde047';
+      ctx.fillRect(cx - cw * 0.32, cy - ch * 0.62, 5, ch * 1.15);
+      ctx.fillRect(cx + cw * 0.32 - 5, cy - ch * 0.62, 5, ch * 1.15);
+
+      // Center gem clasp (glows bright while cracking)
+      ctx.fillStyle = !unlocked ? '#64748b' : (prog > 0 ? '#ffffff' : accent);
+      ctx.beginPath();
+      ctx.arc(cx, cy - ch * 0.16, prog > 0 ? 6.5 : 5, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Cracking energy seam
+      if (ready && prog > 0) {
+        ctx.strokeStyle = '#fef08a';
+        ctx.globalAlpha = 0.6 + 0.4 * pulse;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - cw * 0.48, cy - ch * 0.16);
+        ctx.lineTo(cx + cw * 0.48, cy - ch * 0.16);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // 5. Radial Progress Arc (0..1) while charging
+    if (ready && prog > 0) {
+      const arcR = 45;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(vx, vy, arcR, 0, TAU);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(vx, vy, arcR, -Math.PI * 0.5, -Math.PI * 0.5 + prog * TAU);
+      ctx.stroke();
+    }
+
+    // 6. Crisp Status Label Pill below chest
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (!unlocked) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      ctx.fillRect(vx - 34, vy + 38, 68, 18);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('LOCKED', vx, vy + 47);
+    } else if (cd > 0) {
+      const cdText = Math.ceil(cd) + 's';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.fillRect(vx - 28, vy + 38, 56, 18);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(vx - 28, vy + 38, 56, 18);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(cdText, vx, vy + 47);
+    } else if (prog > 0) {
+      const pctText = Math.round(prog * 100) + '%';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fillRect(vx - 30, vy + 48, 60, 18);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText(pctText, vx, vy + 57);
+    } else {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+      ctx.fillRect(vx - 40, vy + 38, 80, 18);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(vx - 40, vy + 38, 80, 18);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillText('DUO VAULT', vx, vy + 47);
+    }
+
+    ctx.restore();
+  }
+
+  function drawCoopEliteOverlay(ctx, m, linkedPartner, nowSec) {
+    if (!ctx || !m || !m.coopAffix) return;
+    const affix = m.coopAffix;
+    const r = m.radius || 22;
+    const t = typeof nowSec === 'number' ? nowSec : (Date.now() * 0.001);
+    const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
+
+    ctx.save();
+
+    if (affix === 'flank') {
+      const face = typeof m.facingAngle === 'number' ? m.facingAngle : 0;
+      const halfArc = 0.96; // 1.92 rad total front shield arc
+      const sr = r + 11;
+
+      // Front shield outer glow + crisp steel-cyan rim
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.30)';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, sr, face - halfArc, face + halfArc);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, sr, face - halfArc, face + halfArc);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, sr - 3, face - halfArc * 0.88, face + halfArc * 0.88);
+      ctx.stroke();
+
+      // Rear exposed weakspot chevron (pointing inward from behind)
+      const backA = face + Math.PI;
+      const br = r + 13 + pulse * 3;
+      ctx.save();
+      ctx.translate(m.x + Math.cos(backA) * br, m.y + Math.sin(backA) * br);
+      ctx.rotate(face); // +X points toward monster center
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3.2;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-7, -7);
+      ctx.lineTo(1, 0);
+      ctx.lineTo(-7, 7);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-13, -5.5);
+      ctx.lineTo(-6, 0);
+      ctx.lineTo(-13, 5.5);
+      ctx.stroke();
+      ctx.restore();
+    } else if (affix === 'link') {
+      // Twin-linked gold/emerald pulse ring on self
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, r + 7, t * 1.4, t * 1.4 + Math.PI * 0.8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, r + 7, t * 1.4 + Math.PI, t * 1.4 + Math.PI * 1.8);
+      ctx.stroke();
+
+      // 2-stroke glowing tether to linked partner
+      if (linkedPartner && typeof linkedPartner.x === 'number' && typeof linkedPartner.y === 'number') {
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.26)';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(linkedPartner.x, linkedPartner.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(linkedPartner.x, linkedPartner.y);
+        ctx.stroke();
+
+        // Midpoint link pulse bead
+        const f = 0.5 + 0.35 * Math.sin(t * 4.5);
+        const bx = m.x + (linkedPartner.x - m.x) * f;
+        const by = m.y + (linkedPartner.y - m.y) * f;
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.arc(bx, by, 4, 0, TAU);
+        ctx.fill();
+      }
+    } else if (affix === 'polarity') {
+      const elem = m.polarityElem || 'void';
+      let main = '#c084fc';
+      let light = '#f5d0fe';
+      let fill = 'rgba(192, 132, 252, 0.16)';
+      if (elem === 'burn' || elem === 'flame') {
+        main = '#fb923c';
+        light = '#fef08a';
+        fill = 'rgba(249, 115, 22, 0.16)';
+      } else if (elem === 'frost' || elem === 'cryo') {
+        main = '#38bdf8';
+        light = '#e0f2fe';
+        fill = 'rgba(56, 189, 248, 0.16)';
+      } else if (elem === 'volt' || elem === 'lightning') {
+        main = '#facc15';
+        light = '#fef9c3';
+        fill = 'rgba(250, 204, 21, 0.16)';
+      }
+
+      const hr = r + 13 + pulse * 1.5;
+      const rot = t * 0.65;
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = rot + (TAU * k) / 6;
+        const hx = m.x + Math.cos(a) * hr;
+        const hy = m.y + Math.sin(a) * hr;
+        if (k === 0) ctx.moveTo(hx, hy);
+        else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+
+      ctx.strokeStyle = main;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.strokeStyle = light;
+      ctx.globalAlpha = 0.92;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Bright vertex accents
+      ctx.fillStyle = light;
+      for (let k = 0; k < 6; k += 2) {
+        const a = rot + (TAU * k) / 6;
+        ctx.beginPath();
+        ctx.arc(m.x + Math.cos(a) * hr, m.y + Math.sin(a) * hr, 2.8, 0, TAU);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function findCoopPlayerById(players, pid) {
+    if (!players || !pid) return null;
+    if (Array.isArray(players)) {
+      for (let i = 0; i < players.length; i++) {
+        if (players[i] && players[i].id === pid) return players[i];
+      }
+      return null;
+    }
+    if (players[pid]) return players[pid];
+    return null;
+  }
+
+  function findCoopMonsterById(monsters, id) {
+    if (!monsters || id === undefined || id === null) return null;
+    if (Array.isArray(monsters)) {
+      for (let i = 0; i < monsters.length; i++) {
+        const m = monsters[i];
+        if (m && (m.netId === id || m.id === id)) return m;
+      }
+    }
+    return null;
+  }
+
+  function drawCoopRaidMechanics(ctx, coopRaidEvents, monsters, players, nowSec) {
+    if (!ctx || !Array.isArray(coopRaidEvents) || coopRaidEvents.length === 0) return;
+    const t = typeof nowSec === 'number' ? nowSec : (Date.now() * 0.001);
+
+    ctx.save();
+    for (let i = 0; i < coopRaidEvents.length; i++) {
+      const ev = coopRaidEvents[i];
+      if (!ev || !ev.k) continue;
+
+      if (ev.k === 'soak') {
+        const r = ev.r || 70;
+        const maxT = ev.maxT > 0 ? ev.maxT : 4.8;
+        const rem = typeof ev.t === 'number' ? ev.t : 0;
+        const frac = clamp(rem / maxT, 0, 1);
+        const soaked = !!ev.soaked;
+        const urgent = !soaked && frac < 0.35;
+        const pulse = 0.5 + 0.5 * Math.sin(t * (urgent ? 16 : 6));
+        const mainColor = soaked ? '#4ade80' : (urgent ? '#f43f5e' : '#fb923c');
+        const lightColor = soaked ? '#bbf7d0' : '#fef08a';
+
+        // Ground disc fill
+        ctx.fillStyle = mainColor;
+        ctx.globalAlpha = soaked ? 0.24 : (0.14 + pulse * 0.08);
+        ctx.beginPath();
+        ctx.arc(ev.x, ev.y, r, 0, TAU);
+        ctx.fill();
+
+        // Outer halo + crisp ring
+        ctx.strokeStyle = mainColor;
+        ctx.globalAlpha = 0.34;
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.arc(ev.x, ev.y, r, 0, TAU);
+        ctx.stroke();
+
+        ctx.strokeStyle = lightColor;
+        ctx.globalAlpha = 0.92;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(ev.x, ev.y, r, 0, TAU);
+        ctx.stroke();
+
+        // Shrinking fuse ring
+        const fuseR = Math.max(8, r * frac);
+        ctx.strokeStyle = soaked ? '#4ade80' : '#ffffff';
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(ev.x, ev.y, fuseR, 0, TAU);
+        ctx.stroke();
+
+        // 4 perimeter lock ticks
+        const spin = soaked ? Math.PI * 0.25 : t * 1.1;
+        ctx.strokeStyle = lightColor;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = spin + (TAU * k) / 4;
+          const ca = Math.cos(a);
+          const sa = Math.sin(a);
+          ctx.moveTo(ev.x + ca * (r + 5), ev.y + sa * (r + 5));
+          ctx.lineTo(ev.x + ca * (r - 10), ev.y + sa * (r - 10));
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Center vector checkmark or SOAK cue
+        if (soaked) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ev.x - 12, ev.y - 2);
+          ctx.lineTo(ev.x - 3, ev.y + 8);
+          ctx.lineTo(ev.x + 14, ev.y - 11);
+          ctx.stroke();
+
+          ctx.fillStyle = '#bbf7d0';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('LOCKED', ev.x, ev.y + 24);
+        } else {
+          ctx.fillStyle = '#fef08a';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('SOAK', ev.x, ev.y);
+        }
+      } else if (ev.k === 'mark') {
+        const target = findCoopPlayerById(players, ev.pid);
+        const mx = target ? target.x : ev.x;
+        const my = target ? target.y : ev.y;
+        if (typeof mx !== 'number' || typeof my !== 'number') continue;
+        const maxT = ev.maxT > 0 ? ev.maxT : 5.0;
+        const frac = clamp((typeof ev.t === 'number' ? ev.t : 0) / maxT, 0, 1);
+        const pulse = Math.sin(t * 10) * 2.5;
+        const rr = 35 + pulse;
+
+        // Optional dashed crimson sightline from marking boss
+        const boss = findCoopMonsterById(monsters, ev.bossId);
+        if (boss && typeof boss.x === 'number' && typeof boss.y === 'number') {
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.42)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(boss.x, boss.y);
+          ctx.lineTo(mx, my);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Outer duration arc
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.30)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(mx, my, rr + 6, 0, TAU);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(mx, my, rr + 6, -Math.PI * 0.5, -Math.PI * 0.5 + frac * TAU);
+        ctx.stroke();
+
+        // Rotating crimson crosshair ring + 4 gold inward notches
+        const rot = t * 1.6;
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.6;
+        for (let k = 0; k < 4; k++) {
+          const a0 = rot + (TAU * k) / 4 + 0.22;
+          const a1 = rot + (TAU * (k + 1)) / 4 - 0.22;
+          ctx.beginPath();
+          ctx.arc(mx, my, rr, a0, a1);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = rot + (TAU * k) / 4;
+          const ca = Math.cos(a);
+          const sa = Math.sin(a);
+          ctx.moveTo(mx + ca * (rr + 8), my + sa * (rr + 8));
+          ctx.lineTo(mx + ca * (rr - 8), my + sa * (rr - 8));
+        }
+        ctx.stroke();
+
+        // Crisp overhead pill cue
+        ctx.fillStyle = 'rgba(76, 5, 25, 0.88)';
+        ctx.fillRect(mx - 44, my - rr - 25, 88, 17);
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(mx - 44, my - rr - 25, 88, 17);
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('MARK · SWAP!', mx, my - rr - 16);
+      }
+    }
+    ctx.restore();
+  }
+
   window.GAME_VISUALS = {
     drawMascotHero,
     drawMaidBonnet,
     drawBicorneHat,
     drawFeatherDuster,
     initBiomeDecor,
+    clearBiomeCaches,
     updateBiomeAmbience,
     drawBiomeAmbience,
     drawWeaponSprite,
@@ -13675,7 +15221,10 @@ if (typeof window !== 'undefined') {
     drawScreenVignette,
     drawBossMinion,
     drawBossUltTelegraph,
-    drawBossUltEffects
+    drawBossUltEffects,
+    drawCoopVault,
+    drawCoopEliteOverlay,
+    drawCoopRaidMechanics
   };
 })();
 
@@ -13686,7 +15235,7 @@ if (typeof window !== 'undefined') {
 (function (root) {
   'use strict';
 
-  var PROTOCOL_VERSION = 1;
+  var PROTOCOL_VERSION = 2;
   var CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var CODE_LENGTH = 6;
   var MAX_EVENT_RING = 64;
@@ -13825,6 +15374,18 @@ if (typeof window !== 'undefined') {
       return root.CONFIG.COOP_NET;
     }
     return null;
+  }
+
+  function getProtocolVersion() {
+    var netCfg = getNetConfig();
+    if (netCfg && typeof netCfg.protocolVersion === 'number' && netCfg.protocolVersion > 0) {
+      return netCfg.protocolVersion;
+    }
+    return PROTOCOL_VERSION;
+  }
+
+  function getVersionMismatchMessage(expectedPv) {
+    return 'Version mismatch \u2014 both players need the latest update (Co-op v' + expectedPv + ')';
   }
 
   function buildSupabaseWsUrl(supabaseUrl, supabaseKey) {
@@ -14589,6 +16150,7 @@ if (typeof window !== 'undefined') {
   var reconnectAttempt = 0;
   var reconnectPending = false;
   var lastStatusReason = '';
+  var lastErrorCode = '';
 
   var transport = new CoopTransport({
     onWsJoined: handleWsJoined,
@@ -14618,6 +16180,9 @@ if (typeof window !== 'undefined') {
     } else if (lastStatusReason && (state === 'reconnecting' || state === 'disconnected')) {
       info.reason = lastStatusReason;
     }
+    if (lastErrorCode && state === 'disconnected') {
+      info.errorCode = lastErrorCode;
+    }
     return info;
   }
 
@@ -14626,8 +16191,58 @@ if (typeof window !== 'undefined') {
       lastStatusReason = reason;
     } else if (state === 'lobby' || state === 'playing' || state === 'idle') {
       lastStatusReason = '';
+      lastErrorCode = '';
     }
     safeCall(callbacks.onStatus, buildStatusInfo(reason));
+  }
+
+  function handleProtocolMismatch(remotePv, sendReject, rejectPid) {
+    var expectedPv = getProtocolVersion();
+    var mismatchMsg = getVersionMismatchMessage(expectedPv);
+
+    if (role === 'host' && sendReject) {
+      var rejPayload = {
+        r: 'version_mismatch',
+        pv: expectedPv,
+        msg: mismatchMsg
+      };
+      if (rejectPid) {
+        rejPayload.to = rejectPid;
+      }
+      transport.send('by', rejPayload, true, true);
+    }
+
+    clearSessionTimers();
+    transport.closeAll(false);
+
+    active = false;
+    state = 'disconnected';
+    role = null;
+    roomCode = '';
+    worldSource = 'fresh';
+    getKeyframeFn = null;
+    localReady = false;
+    localPaused = false;
+    matchStarted = false;
+    startNotified = false;
+
+    partnerPid = '';
+    partnerConnected = false;
+    partnerPaused = false;
+    partnerName = '';
+    partnerSkin = null;
+    partnerReady = false;
+    pingMs = 0;
+    reconnectAttempt = 0;
+    resetProtocolCounters();
+
+    lastErrorCode = 'version_mismatch';
+    safeCall(callbacks.onError, mismatchMsg, {
+      code: 'version_mismatch',
+      localPv: expectedPv,
+      remotePv: remotePv
+    });
+    emitStatus(mismatchMsg);
   }
 
   function clearSessionTimers() {
@@ -14692,7 +16307,7 @@ if (typeof window !== 'undefined') {
   function sendGuestHello(isResume) {
     if (role !== 'guest') return;
     transport.send('hi', {
-      pv: PROTOCOL_VERSION,
+      pv: getProtocolVersion(),
       pid: localPid,
       name: localName,
       sk: localSkin,
@@ -14704,7 +16319,7 @@ if (typeof window !== 'undefined') {
   function sendHostHello() {
     if (role !== 'host') return;
     transport.send('hhi', {
-      pv: PROTOCOL_VERSION,
+      pv: getProtocolVersion(),
       pid: localPid,
       name: localName,
       sk: localSkin,
@@ -14974,7 +16589,7 @@ if (typeof window !== 'undefined') {
       return;
     }
 
-    if (type !== 'hi' && type !== 'hhi' && type !== 'by') {
+    if (type !== 'hi' && type !== 'ghi' && type !== 'hhi' && type !== 'by') {
       lastPeerMsgMs = now;
       if (partnerConnected && state === 'reconnecting') {
         state = matchStarted ? 'playing' : 'lobby';
@@ -14998,14 +16613,15 @@ if (typeof window !== 'undefined') {
     }
 
     // ---- Guest Hello (received by Host) ----
-    if (type === 'hi') {
+    if (type === 'hi' || type === 'ghi') {
       if (role !== 'host' || !msg) return;
-      if (msg.pv && msg.pv !== PROTOCOL_VERSION) {
-        transport.send('by', { r: 'version_mismatch', pv: PROTOCOL_VERSION, to: msg.pid }, true, true);
-        return;
-      }
       if (partnerConnected && partnerPid && msg.pid && msg.pid !== partnerPid) {
         transport.send('by', { r: 'room_full', to: msg.pid }, true, true);
+        return;
+      }
+      var expectedHostPv = getProtocolVersion();
+      if (typeof msg.pv !== 'number' || msg.pv !== expectedHostPv) {
+        handleProtocolMismatch(msg.pv, true, msg.pid || '');
         return;
       }
 
@@ -15062,11 +16678,9 @@ if (typeof window !== 'undefined') {
     // ---- Host Hello (received by Guest) ----
     if (type === 'hhi') {
       if (role !== 'guest' || !msg) return;
-      if (msg.pv && msg.pv !== PROTOCOL_VERSION) {
-        clearJoinTimers();
-        state = 'disconnected';
-        transport.closeAll(true);
-        emitStatus('Game version mismatch with Host.');
+      var expectedGuestPv = getProtocolVersion();
+      if (typeof msg.pv !== 'number' || msg.pv !== expectedGuestPv) {
+        handleProtocolMismatch(msg.pv, false, '');
         return;
       }
 
@@ -15212,10 +16826,7 @@ if (typeof window !== 'undefined') {
         return;
       }
       if (byReason === 'version_mismatch') {
-        clearJoinTimers();
-        state = 'disconnected';
-        transport.closeAll(false);
-        emitStatus('Game version mismatch with Host.');
+        handleProtocolMismatch(msg && msg.pv, false, '');
         return;
       }
       // Ignore stray bye from a non-partner client
@@ -15237,7 +16848,8 @@ if (typeof window !== 'undefined') {
   // ==================== PUBLIC API ====================
 
   var GAME_COOP = {
-    PROTOCOL_VERSION: PROTOCOL_VERSION,
+    PROTOCOL_VERSION: getProtocolVersion(),
+    getProtocolVersion: getProtocolVersion,
 
     generateRoomCode: generateRoomCode,
     formatCode: formatCode,
@@ -15284,6 +16896,8 @@ if (typeof window !== 'undefined') {
       pingMs = 0;
       reconnectAttempt = 0;
       lastStatusReason = '';
+      lastErrorCode = '';
+      GAME_COOP.PROTOCOL_VERSION = getProtocolVersion();
       resetProtocolCounters();
 
       state = 'connecting';
@@ -15339,6 +16953,8 @@ if (typeof window !== 'undefined') {
       pingMs = 0;
       reconnectAttempt = 0;
       lastStatusReason = '';
+      lastErrorCode = '';
+      GAME_COOP.PROTOCOL_VERSION = getProtocolVersion();
       resetProtocolCounters();
 
       state = 'connecting';
@@ -15423,6 +17039,7 @@ if (typeof window !== 'undefined') {
       return item.eid;
     },
 
+    // Forwards all Host snapshot fields verbatim (including Co-op 2.0 sn.co, sn.vp, sn.df)
     sendHostSnapshot: function (sn) {
       if (!active || role !== 'host' || !partnerConnected || !sn) return false;
       pruneEventRing();
@@ -15541,6 +17158,7 @@ if (typeof window !== 'undefined') {
       pingMs = 0;
       reconnectAttempt = 0;
       lastStatusReason = '';
+      lastErrorCode = '';
       resetProtocolCounters();
 
       if (wasActive) {
@@ -15707,6 +17325,10 @@ if (typeof window !== 'undefined') {
   const elBtnCoopStart = document.getElementById('btnCoopStart');
   const elBtnCoopLeave = document.getElementById('btnCoopLeave');
   const elBtnCoopRehost = document.getElementById('btnCoopRehost');
+  const elCoopFrenzyPill = document.getElementById('coopFrenzyPill');
+  const elCoopFrenzyText = document.getElementById('coopFrenzyText');
+  const elCoopVaultAlert = document.getElementById('coopVaultAlert');
+  const elCoopVaultAlertText = document.getElementById('coopVaultAlertText');
 
   // Co-op Mode State & Isolation ('solo' | 'coop_host' | 'coop_guest')
   let gameMode = 'solo';
@@ -15714,11 +17336,37 @@ if (typeof window !== 'undefined') {
   let coopPingMenuOpen = false;
   let coopReturnModalAfterSkin = false;
   let nextNetId = 1;
+  let currentWorldLayoutMode = 'solo';
+  let coopVaults = [];
+  let coopVaultById = Object.create(null);
+  let coopRaidEvents = [];
+  let coopDuoFrenzyTimer = 0;
   const DEFAULT_COOP_CONFIG = {
     SCALE: {
-      mobHp: 1.35, mobDmg: 1.0, maxMonsters: 1.4, spawnInterval: 0.72, furyKills: 18,
-      bossHp: 1.65, bossDmg: 1.1, bossPosture: 1.55, bossMinionBonus: 1, bossLootMult: 1.5,
-      weHp: 1.75, wePosture: 1.6, weAnchorHp: 1.5
+      mobHp: 1.95, mobDmg: 1.18, botCoopDmgMitigation: 0.78, maxMonsters: 1.6, spawnInterval: 0.62, furyKills: 22,
+      bossHp: 2.25, bossDmg: 1.22, bossPosture: 2.05, bossMinionBonus: 2, bossLootMult: 1.6, eliteLootMult: 1.45,
+      weHp: 2.45, wePosture: 2.15, weAnchorHp: 2.0, weAnchorCount: 4
+    },
+    BOT_CAPS: {
+      extraHunters: 2,
+      extraCollectors: 2
+    },
+    AFFIXES: {
+      outerChance: 0.22, sanctumChance: 0.42,
+      flankFrontMult: 0.55, flankBackMult: 1.5, flankArcRad: 1.92,
+      linkRange: 420, linkDrMult: 0.75, linkWindowSec: 4.0, linkBonusRefined: 2,
+      polarityDrMult: 0.55, polarityStunSec: 1.8,
+      crushWindowSec: 2.5, crushBonusDmg: 0.25, crushPostureBonus: 0.20
+    },
+    RAID: {
+      soakRadius: 70, soakSpacing: 360, soakDuration: 4.8, soakCooldown: 15.0,
+      soakPosturePct: 0.35, soakStaggerSec: 1.5, soakUltBonus: 12, soakMissDmgPct: 0.20,
+      rivalInterval: 14.0, rivalDuration: 5.0, rivalBonusDmg: 0.25, rivalTauntSec: 5.0, rivalInterceptUlt: 10
+    },
+    VAULT: {
+      holdBothSec: 1.8, holdSoloFallbackSec: 4.0, cooldownSec: 90,
+      frenzySec: 25, frenzyGoldMult: 1.25, frenzyDmgMult: 1.20,
+      baseRefinedDrops: 6, essenceDrop: 2, wardenShardChance: 0.45
     },
     REVIVE: {
       bleedoutSec: 15.0, reviveSec: 2.5, radius: 78, decayRate: 0.5,
@@ -15797,23 +17445,115 @@ if (typeof window !== 'undefined') {
   const lerp = (a, b, t) => a + (b - a) * t;
   const rand = (min, max) => min + Math.random() * (max - min);
 
-  // O(1) static config lookup maps (eliminates repeated .find() in hot update/render loops)
+  // Lossless ES5 deep-clone for layout objects (preserves Infinity on UPGRADE_PADS.maxLevel!)
+  function deepCloneLayout(val) {
+    if (val === null || typeof val !== 'object') return val;
+    if (Array.isArray(val)) {
+      const arr = new Array(val.length);
+      for (let i = 0; i < val.length; i++) arr[i] = deepCloneLayout(val[i]);
+      return arr;
+    }
+    const out = {};
+    const ks = Object.keys(val);
+    for (let i = 0; i < ks.length; i++) {
+      out[ks[i]] = deepCloneLayout(val[ks[i]]);
+    }
+    return out;
+  }
+
+  // Immutable Boot Snapshot of Solo World Layout (captured after weapons-data.js attaches HUB_MONUMENTS)
+  const LAYOUT_KEYS = [
+    'WORLD_W', 'WORLD_H', 'BASE_X', 'BASE_Y', 'BASE_RECT', 'BOSS_ARENA',
+    'ZONES', 'SELL_STALLS', 'RECRUIT_PADS', 'BUILD_PADS', 'UPGRADE_PADS',
+    'LANDMARKS', 'HUB_MONUMENTS'
+  ];
+  const SOLO_LAYOUT = {};
+  for (let li = 0; li < LAYOUT_KEYS.length; li++) {
+    const lk = LAYOUT_KEYS[li];
+    SOLO_LAYOUT[lk] = deepCloneLayout(CONFIG[lk]);
+  }
+
+  // O(1) static config lookup maps (rebuilt atomically on Solo <-> Co-op layout swaps)
   const ZONE_BY_ID = Object.create(null);
   const ZONE_INDEX_BY_ID = Object.create(null);
-  CONFIG.ZONES.forEach((z, idx) => {
-    ZONE_BY_ID[z.id] = z;
-    ZONE_INDEX_BY_ID[z.id] = idx;
-  });
   const STALL_BY_ID = Object.create(null);
   const STALL_BY_ZONE = Object.create(null);
-  CONFIG.SELL_STALLS.forEach(s => {
-    STALL_BY_ID[s.id] = s;
-    STALL_BY_ZONE[s.zone] = s;
-  });
   const RECRUIT_PAD_BY_ID = Object.create(null);
-  CONFIG.RECRUIT_PADS.forEach(r => {
-    RECRUIT_PAD_BY_ID[r.id] = r;
-  });
+
+  function rebuildConfigLookups() {
+    let k;
+    for (k in ZONE_BY_ID) delete ZONE_BY_ID[k];
+    for (k in ZONE_INDEX_BY_ID) delete ZONE_INDEX_BY_ID[k];
+    for (k in STALL_BY_ID) delete STALL_BY_ID[k];
+    for (k in STALL_BY_ZONE) delete STALL_BY_ZONE[k];
+    for (k in RECRUIT_PAD_BY_ID) delete RECRUIT_PAD_BY_ID[k];
+
+    CONFIG.ZONES.forEach((z, idx) => {
+      ZONE_BY_ID[z.id] = z;
+      ZONE_INDEX_BY_ID[z.id] = idx;
+    });
+    CONFIG.SELL_STALLS.forEach(s => {
+      STALL_BY_ID[s.id] = s;
+      STALL_BY_ZONE[s.zone] = s;
+    });
+    CONFIG.RECRUIT_PADS.forEach(r => {
+      RECRUIT_PAD_BY_ID[r.id] = r;
+    });
+  }
+  rebuildConfigLookups();
+
+  function applyWorldLayout(mode) {
+    const useCoop = mode === 'coop' && CONFIG.COOP_LAYOUT;
+    const src = useCoop ? CONFIG.COOP_LAYOUT : SOLO_LAYOUT;
+    for (let i = 0; i < LAYOUT_KEYS.length; i++) {
+      const lk = LAYOUT_KEYS[i];
+      if (src[lk] !== undefined) {
+        CONFIG[lk] = deepCloneLayout(src[lk]);
+      }
+    }
+    // Safety fallback: ensure upg_weapon costs/maxLevel stay synced with weapons-data.js
+    if (Array.isArray(CONFIG.UPGRADE_PADS) && Array.isArray(SOLO_LAYOUT.UPGRADE_PADS)) {
+      const curWepPad = CONFIG.UPGRADE_PADS.find(u => u.id === 'upg_weapon');
+      const soloWepPad = SOLO_LAYOUT.UPGRADE_PADS.find(u => u.id === 'upg_weapon');
+      if (curWepPad && soloWepPad && (!Array.isArray(curWepPad.costs) || curWepPad.costs.length === 0)) {
+        curWepPad.costs = deepCloneLayout(soloWepPad.costs);
+        curWepPad.maxLevel = soloWepPad.maxLevel;
+      }
+    }
+    currentWorldLayoutMode = useCoop ? 'coop' : 'solo';
+    rebuildConfigLookups();
+    _walkRectsCache = null;
+    _walkRectsMask = -1;
+    _walkRectsMargin = -1;
+    invalidateActivePads();
+    generateProps();
+    if (hubGroundCanvas) {
+      hubGroundCanvas.width = 0;
+      hubGroundCanvas.height = 0;
+      hubGroundCanvas = null;
+    }
+    buildHubGroundCache();
+    if (window.GAME_VISUALS) {
+      if (typeof GAME_VISUALS.clearBiomeCaches === 'function') {
+        GAME_VISUALS.clearBiomeCaches();
+      }
+      if (typeof GAME_VISUALS.initBiomeDecor === 'function') {
+        GAME_VISUALS.initBiomeDecor(CONFIG.ZONES, CONFIG.BOSS_ARENA);
+      }
+    }
+  }
+
+  function getRecruitPadMax(pad) {
+    if (!pad) return 0;
+    const base = pad.maxCount || 0;
+    if (!isCoopMode()) return base;
+    const caps = (getCoopCfg() && getCoopCfg().BOT_CAPS) || { extraHunters: 2, extraCollectors: 2 };
+    const uType = pad.unitType || pad.botType;
+    if (uType === 'collector') return base + (caps.extraCollectors || 2);
+    if (uType === 'hunter') return base + (caps.extraHunters || 2);
+    return base;
+  }
+
   const SKIN_COLOR_BY_ID = Object.create(null);
   if (CONFIG.SKINS && Array.isArray(CONFIG.SKINS.colors)) {
     CONFIG.SKINS.colors.forEach(c => {
@@ -16031,7 +17771,7 @@ if (typeof window !== 'undefined') {
       state.runTime = safeNum(state.runTime, 0, 1e9);
       state.unlockedZones.meadow = true;
       CONFIG.RECRUIT_PADS.forEach(r => {
-        state.recruitCounts[r.id] = Math.floor(safeNum(state.recruitCounts[r.id], 0, r.maxCount));
+        state.recruitCounts[r.id] = Math.floor(safeNum(state.recruitCounts[r.id], 0, getRecruitPadMax(r)));
       });
       CONFIG.UPGRADE_PADS.forEach(u => {
         const capLvl = u.maxLevel ? u.maxLevel : 500;
@@ -16461,12 +18201,12 @@ if (typeof window !== 'undefined') {
           m.primers.flame = 0; m.primers.frost = 0;
           delete m.primerOwner.flame; delete m.primerOwner.frost;
           const rMult = isDuo ? (duoCfg.thermalShockDmg || 2.4) : 1.8;
-          const rDmg = Math.round(baseDmg * rMult * pot * grimBonus * (isDuo ? 1.0 : 1.0));
+          const rDmg = Math.round(baseDmg * rMult * pot * grimBonus);
           m.chillTimer = Math.max(m.chillTimer || 0, isDuo ? 2.2 : 1.5);
           m.chillSlowMult = 0.5;
           addBossPosture(m, (m.postureMax || 320) * 0.22 * duoPostMult, true, atk);
           tetherCol = '#fb923c';
-          damageMonster(m, Math.round(rDmg * (isDuo ? duoDmgMult / 1.333 : 1)), atk.x, atk.y, true, true, {
+          damageMonster(m, rDmg, atk.x, atk.y, true, true, {
             attackerPlayer: atk, silentHit: true, noReaction: true,
             floatPrefix: isDuo ? '🤝 DUO MELT ' : '💥 MELT ', floatColor: '#fb923c'
           });
@@ -16536,6 +18276,7 @@ if (typeof window !== 'undefined') {
         m.reactionIcd = isDuo ? (duoCfg.icdSec || 1.6) : 2.5;
         SFX.playStatusChainZap();
         if (isDuo) {
+          shatterPolarityShield(m, atk);
           const bonusUlt = duoCfg.ultBonusPct || 5;
           for (let pi = 0; pi < players.length; pi++) {
             addUltCharge(bonusUlt, players[pi]);
@@ -16979,7 +18720,8 @@ if (typeof window !== 'undefined') {
     const bonus = 5 * lvl + (lvl * (lvl + 1)) / 2;
     const milestoneMult = Math.pow(1.10, Math.floor(lvl / 5));
     const achDmg = 1 + (getAchBonuses().dmgMult || 0);
-    return Math.round((14 + bonus) * milestoneMult * getRebirthDmgMult() * achDmg);
+    const frenzyDmg = (isCoopMode() && coopDuoFrenzyTimer > 0) ? ((getCoopCfg().VAULT && getCoopCfg().VAULT.frenzyDmgMult) || 1.20) : 1.0;
+    return Math.round((14 + bonus) * milestoneMult * getRebirthDmgMult() * achDmg * frenzyDmg);
   }
 
   function getPlayerMaxHp() {
@@ -17687,6 +19429,11 @@ if (typeof window !== 'undefined') {
 
   function buildHubGroundCache() {
     try {
+      if (hubGroundCanvas) {
+        hubGroundCanvas.width = 0;
+        hubGroundCanvas.height = 0;
+        hubGroundCanvas = null;
+      }
       const b = CONFIG.BASE_RECT;
       const pad = HUB_CACHE_PAD;
       const oc = document.createElement('canvas');
@@ -17756,10 +19503,11 @@ if (typeof window !== 'undefined') {
     // Spawn recruited squads from RECRUIT_PADS (up to 10 Hunters & 6 Collectors per zone!)
     CONFIG.RECRUIT_PADS.forEach(r => {
       const count = state.recruitCounts[r.id] || 0;
+      const maxC = getRecruitPadMax(r);
       const zObj = getZoneById(r.zone);
       for (let i = 0; i < count; i++) {
         const uid = `${r.id}_${i}`;
-        const spreadAngle = (Math.PI * 2 * i) / Math.max(1, r.maxCount);
+        const spreadAngle = (Math.PI * 2 * i) / Math.max(1, maxC);
         const homeX = r.x + Math.cos(spreadAngle) * 26;
         const homeY = r.y + Math.sin(spreadAngle) * 26;
 
@@ -17897,7 +19645,8 @@ if (typeof window !== 'undefined') {
       const zoneTier = ((state.apexKills && state.apexKills[r.zone]) || 0) + 1;
       if (r.minTier && zoneTier < r.minTier) return;
       const cnt = state.recruitCounts[r.id] || 0;
-      const isMax = cnt >= r.maxCount;
+      const maxC = getRecruitPadMax(r);
+      const isMax = cnt >= maxC;
       list.push({
         key: r.id,
         kind: 'recruit',
@@ -17907,7 +19656,7 @@ if (typeof window !== 'undefined') {
         r: r.r,
         cost: isMax ? 0 : getRecruitPadCost(r),
         level: cnt,
-        maxLevel: r.maxCount,
+        maxLevel: maxC,
         isMax,
         icon: r.icon,
         label: r.label,
@@ -18460,6 +20209,299 @@ if (typeof window !== 'undefined') {
     }
   }
 
+  // ==================== CO-OP 2.0 COMBAT, RAID & VAULT HELPERS ====================
+  function getWorldEaterEngageRadius(we) {
+    const zB = we ? getMonsterBoundsRect(we.zoneId) : CONFIG.BOSS_ARENA;
+    if (!zB) return 540;
+    return Math.max(540, Math.min(zB.w, zB.h) * 0.6);
+  }
+
+  function isPosInDeepSanctum(z, x, y) {
+    if (!z || !state.sanctumsUnlocked || !state.sanctumsUnlocked[z.id]) return false;
+    if (z.sanctumSplit === 'east') return x > z.x + z.w * 0.55;
+    if (z.sanctumSplit === 'north') return y < z.y + z.h * 0.45;
+    if (z.sanctumSplit === 'west') return x < z.x + z.w * 0.45;
+    if (z.sanctumSplit === 'south') return y > z.y + z.h * 0.55;
+    return false;
+  }
+
+  function shatterPolarityShield(m, attackerPlayer) {
+    if (!m || m.coopAffix !== 'polarity' || m.polarityBroken) return;
+    m.polarityBroken = true;
+    const affCfg = (getCoopCfg() && getCoopCfg().AFFIXES) || {};
+    const stunSec = affCfg.polarityStunSec || 1.8;
+    const zMobs = monstersByZone[m.zoneId] || monsters;
+    for (let i = 0; i < zMobs.length; i++) {
+      const om = zMobs[i];
+      if (om.hp > 0 && distSq(m.x, m.y, om.x, om.y) <= 175 * 175) {
+        applyMonsterStun(om, stunSec);
+      }
+    }
+    spawnHitRing(m.x, m.y, 175, '#fde047', 6, 0.38);
+    spawnParticles(m.x, m.y, '#67e8f9', 18, 185, 3, 6);
+    spawnFloatText('⚡ SHATTER!', m.x, m.y - m.radius - 32, '#fde047', 16, 2);
+    if (isCoopHost()) {
+      emitCoopFloatText('⚡ SHATTER!', m.x, m.y - m.radius - 32, '#fde047', 16, 1);
+      emitCoopFx({ k: 'ring', x: m.x, y: m.y, r: 175, col: '#fde047', lw: 6, d: 0.38 });
+    }
+    if (SFX && typeof SFX.playStatusChainZap === 'function') SFX.playStatusChainZap();
+  }
+
+  function tryInterceptRivalsMark(boss, actorPlayer) {
+    if (!isCoopHost() || !boss || !actorPlayer || coopRaidEvents.length === 0) return false;
+    const raidCfg = (getCoopCfg() && getCoopCfg().RAID) || {};
+    for (let i = coopRaidEvents.length - 1; i >= 0; i--) {
+      const ev = coopRaidEvents[i];
+      if (ev.k === 'mark' && ev.bossId === boss.netId && ev.pid !== actorPlayer.id) {
+        coopRaidEvents.splice(i, 1);
+        boss.tauntTimer = raidCfg.rivalTauntSec || 5.0;
+        boss.tauntTargetId = actorPlayer.id;
+        addUltCharge(raidCfg.rivalInterceptUlt || 10, actorPlayer);
+        spawnHitRing(actorPlayer.x, actorPlayer.y, 72, '#38bdf8', 5, 0.34);
+        spawnParticles(actorPlayer.x, actorPlayer.y, '#38bdf8', 14, 160, 2.5, 5);
+        spawnFloatText('🛡️ INTERCEPT! +10% ULT', actorPlayer.x, actorPlayer.y - 42, '#38bdf8', 16, 2);
+        emitCoopFloatText('🛡️ INTERCEPT! +10% ULT', actorPlayer.x, actorPlayer.y - 42, '#38bdf8', 16, 1);
+        emitCoopFx({ k: 'ring', x: actorPlayer.x, y: actorPlayer.y, r: 72, col: '#38bdf8', lw: 5, d: 0.34 });
+        if (SFX && typeof SFX.playPickup === 'function') SFX.playPickup(1.0, 'crystal');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function emitBossUltFxToGuest(fx, bossType) {
+    if (!isCoopHost() || !fx) return;
+    const payload = {
+      k: 'bult',
+      t: fx.type || 'boss_ult',
+      bt: bossType || '',
+      x: Math.round(fx.x || 0),
+      y: Math.round(fx.y || 0),
+      r: Math.round(fx.radius || 220),
+      col: fx.color || '#f43f5e',
+      d: fx.maxLife || 1.0
+    };
+    if (typeof fx.angle === 'number') payload.a = Math.round(fx.angle * 100) / 100;
+    if (fx.rayCount) payload.rc = fx.rayCount;
+    if (fx.shardCount) payload.sc = fx.shardCount;
+    if (fx.riftCount) payload.rf = fx.riftCount;
+    if (fx.ringCount) payload.rg = fx.ringCount;
+    if (fx.bossName) payload.bn = fx.bossName;
+    if (Array.isArray(fx.pools) && fx.pools.length > 0) {
+      payload.pl = fx.pools.map(p => [Math.round(p.x), Math.round(p.y), Math.round(p.radius || 56)]);
+    }
+    if (Array.isArray(fx.zones) && fx.zones.length > 0) {
+      payload.z = fx.zones.map(zz => [Math.round(zz.x), Math.round(zz.y), Math.round(zz.radius || 135), zz.element || 'void', zz.color || '#fde047']);
+    }
+    emitCoopFx(payload);
+  }
+
+  function initCoopVaults() {
+    coopVaults = [];
+    coopVaultById = Object.create(null);
+    if (!isCoopMode() || !CONFIG.COOP_LAYOUT || !Array.isArray(CONFIG.COOP_LAYOUT.COOP_VAULTS)) return;
+    const defs = CONFIG.COOP_LAYOUT.COOP_VAULTS;
+    for (let i = 0; i < defs.length; i++) {
+      const vd = defs[i];
+      const st = { id: vd.id, zone: vd.zone, prog: 0, cd: 0, p1On: false, p2On: false, aOn: false, bOn: false };
+      coopVaults.push(st);
+      coopVaultById[vd.id] = st;
+    }
+  }
+
+  function updateCoopVaults(dt) {
+    if (!isCoopHost() || !CONFIG.COOP_LAYOUT || !Array.isArray(CONFIG.COOP_LAYOUT.COOP_VAULTS)) return;
+    const vCfg = (getCoopCfg() && getCoopCfg().VAULT) || {};
+    const defs = CONFIG.COOP_LAYOUT.COOP_VAULTS;
+    const p1 = players[0] || null;
+    const p2 = players[1] || null;
+    const holdBoth = vCfg.holdBothSec || 1.8;
+    const holdSolo = vCfg.holdSoloFallbackSec || 4.0;
+    const partnerOnline = !!(coopSession.partnerConnected && p2 && p2.connected !== false);
+
+    for (let i = 0; i < defs.length; i++) {
+      const vd = defs[i];
+      let vs = coopVaultById[vd.id];
+      if (!vs) {
+        vs = { id: vd.id, zone: vd.zone, prog: 0, cd: 0, p1On: false, p2On: false, aOn: false, bOn: false };
+        coopVaults.push(vs);
+        coopVaultById[vd.id] = vs;
+      }
+      if (!state.unlockedZones[vd.zone]) {
+        vs.prog = 0; vs.p1On = false; vs.p2On = false; vs.aOn = false; vs.bOn = false;
+        continue;
+      }
+      if (vs.cd > 0) {
+        vs.cd = Math.max(0, vs.cd - dt);
+        vs.prog = 0; vs.p1On = false; vs.p2On = false; vs.aOn = false; vs.bOn = false;
+        continue;
+      }
+
+      const rA = (vd.plateA && vd.plateA.r ? vd.plateA.r : 40) + 12;
+      const rB = (vd.plateB && vd.plateB.r ? vd.plateB.r : 40) + 12;
+      const p1A = !!(p1 && isPlayerAlive(p1) && !p1.paused && distSq(p1.x, p1.y, vd.plateA.x, vd.plateA.y) <= rA * rA);
+      const p1B = !!(p1 && isPlayerAlive(p1) && !p1.paused && distSq(p1.x, p1.y, vd.plateB.x, vd.plateB.y) <= rB * rB);
+      const p2A = !!(partnerOnline && p2 && isPlayerAlive(p2) && !p2.paused && distSq(p2.x, p2.y, vd.plateA.x, vd.plateA.y) <= rA * rA);
+      const p2B = !!(partnerOnline && p2 && isPlayerAlive(p2) && !p2.paused && distSq(p2.x, p2.y, vd.plateB.x, vd.plateB.y) <= rB * rB);
+
+      vs.p1On = p1A || p1B;
+      vs.p2On = p2A || p2B;
+      vs.aOn = p1A || p2A;
+      vs.bOn = p1B || p2B;
+
+      const bothOpposite = (p1A && p2B) || (p1B && p2A);
+      if (bothOpposite) {
+        vs.prog = Math.min(1, vs.prog + dt / holdBoth);
+      } else if (!partnerOnline && (p1A || p1B)) {
+        vs.prog = Math.min(1, vs.prog + dt / holdSolo);
+      } else {
+        vs.prog = Math.max(0, vs.prog - dt * 0.65);
+      }
+
+      if (vs.prog >= 1) {
+        vs.prog = 0;
+        vs.cd = vCfg.cooldownSec || 90;
+        vs.p1On = false; vs.p2On = false; vs.aOn = false; vs.bOn = false;
+
+        // 1. Spill Refined Zone Loot + 2 Zone Essence
+        const tier = getZoneTier(vd.zone);
+        const dropCount = (vCfg.baseRefinedDrops || 6) + Math.min(6, (tier - 1) * 2);
+        const resKey = vd.zone === 'meadow' ? 'slime' : vd.zone === 'ember' ? 'ember' : vd.zone === 'crystal' ? 'crystal' : 'void';
+        const essKey = vd.zone === 'meadow' ? 'royal' : vd.zone === 'ember' ? 'solar' : vd.zone === 'crystal' ? 'star' : 'astral';
+        const essAmt = vCfg.essenceDrop || 2;
+        state.essence[essKey] = (state.essence[essKey] || 0) + essAmt;
+        for (let d = 0; d < dropCount; d++) {
+          const a = (Math.PI * 2 * d) / dropCount + rand(-0.25, 0.25);
+          const spd = rand(85, 165);
+          spawnMergedDrop(resKey, true, vd.zone, vd.x, vd.y, Math.cos(a) * spd, Math.sin(a) * spd, 16, rand(110, 155), 1);
+        }
+
+        // 2. Activate Duo Frenzy (25s: +25% руб. & +20% DMG)
+        coopDuoFrenzyTimer = Math.max(coopDuoFrenzyTimer, vCfg.frenzySec || 25);
+
+        // 3. Ambush with Co-op Vault Warden (guaranteed 'flank' or 'link' pair affix + 45% Boss Shard drop!)
+        const zObj = getZoneById(vd.zone);
+        if (zObj && vd.wardenType && CONFIG.MONSTERS[vd.wardenType]) {
+          const wardenAffix = Math.random() < 0.5 ? 'flank' : 'link';
+          const wx = clamp(vd.x, zObj.x + 80, zObj.x + zObj.w - 80);
+          const wy = clamp(vd.y + 62, zObj.y + 80, zObj.y + zObj.h - 80);
+          spawnMonster(zObj, vd.wardenType, { x: wx, y: wy }, { forceAffix: wardenAffix, isVaultWarden: true });
+        }
+
+        camera.shake = Math.max(camera.shake, 11);
+        if (SFX && typeof SFX.playUnlock === 'function') SFX.playUnlock();
+        spawnHitRing(vd.x, vd.y, 130, '#fde047', 7, 0.45);
+        spawnParticles(vd.x, vd.y, '#fde047', 26, 200, 3.5, 7);
+        spawnFloatText(`🔑 VAULT OPEN! +${essAmt} ESSENCE!`, vd.x, vd.y - 36, '#fde047', 16, 2);
+        emitCoopFloatText(`🔑 VAULT OPEN! +${essAmt} ESSENCE!`, vd.x, vd.y - 36, '#fde047', 16, 1);
+        emitCoopFx({ k: 'ring', x: vd.x, y: vd.y, r: 130, col: '#fde047', lw: 7, d: 0.45 });
+        const vMsg = `🔑 CO-OP VAULT CRACKED! ⚡ DUO FRENZY ${Math.round(vCfg.frenzySec || 25)}s (+25% руб. & +20% DMG)!`;
+        showToast(vMsg);
+        emitCoopToast(vMsg);
+        markCoopStateDirty();
+        flushCoopStatePatch(true);
+      }
+    }
+  }
+
+  function updateCoopRaidEvents(dt) {
+    if (!isCoopHost() || coopRaidEvents.length === 0) return;
+    const raidCfg = (getCoopCfg() && getCoopCfg().RAID) || {};
+    const p1 = players[0] || null;
+    const p2 = players[1] || null;
+
+    // 1. Update Rival's Mark events
+    for (let i = coopRaidEvents.length - 1; i >= 0; i--) {
+      const ev = coopRaidEvents[i];
+      if (ev.k !== 'mark') continue;
+      ev.t -= dt;
+      const boss = monsters.find(mm => mm.hp > 0 && mm.netId === ev.bossId);
+      const markedP = players.find(pl => pl.id === ev.pid);
+      if (ev.t <= 0 || !boss || !markedP || !isPlayerAlive(markedP)) {
+        coopRaidEvents.splice(i, 1);
+      }
+    }
+
+    // 2. Update Twin Soak Ring pairs
+    const pairs = Object.create(null);
+    for (let i = 0; i < coopRaidEvents.length; i++) {
+      const ev = coopRaidEvents[i];
+      if (ev.k === 'soak') {
+        if (!pairs[ev.pairId]) pairs[ev.pairId] = [];
+        pairs[ev.pairId].push(ev);
+      }
+    }
+    const pairIds = Object.keys(pairs);
+    for (let pi = 0; pi < pairIds.length; pi++) {
+      const group = pairs[pairIds[pi]];
+      if (group.length < 2) {
+        for (let k = coopRaidEvents.length - 1; k >= 0; k--) {
+          if (coopRaidEvents[k].pairId === group[0].pairId) coopRaidEvents.splice(k, 1);
+        }
+        continue;
+      }
+      const rA = group[0];
+      const rB = group[1];
+      rA.t -= dt;
+      rB.t -= dt;
+      const boss = monsters.find(mm => mm.hp > 0 && mm.netId === rA.bossId);
+      if (!boss) {
+        for (let k = coopRaidEvents.length - 1; k >= 0; k--) {
+          if (coopRaidEvents[k].pairId === rA.pairId) coopRaidEvents.splice(k, 1);
+        }
+        continue;
+      }
+      const radA = (rA.r || 70) + 14;
+      const radB = (rB.r || 70) + 14;
+      const p1A = !!(p1 && isPlayerAlive(p1) && distSq(p1.x, p1.y, rA.x, rA.y) <= radA * radA);
+      const p1B = !!(p1 && isPlayerAlive(p1) && distSq(p1.x, p1.y, rB.x, rB.y) <= radB * radB);
+      const p2A = !!(p2 && isPlayerAlive(p2) && coopSession.partnerConnected && distSq(p2.x, p2.y, rA.x, rA.y) <= radA * radA);
+      const p2B = !!(p2 && isPlayerAlive(p2) && coopSession.partnerConnected && distSq(p2.x, p2.y, rB.x, rB.y) <= radB * radB);
+      rA.soaked = p1A || p2A;
+      rB.soaked = p1B || p2B;
+
+      const bothSoaked = (p1A && p2B) || (p1B && p2A);
+      if (bothSoaked) {
+        for (let k = coopRaidEvents.length - 1; k >= 0; k--) {
+          if (coopRaidEvents[k].pairId === rA.pairId) coopRaidEvents.splice(k, 1);
+        }
+        addBossPosture(boss, (boss.postureMax || 480) * (raidCfg.soakPosturePct || 0.35), true, p1);
+        boss.staggerTimer = Math.max(boss.staggerTimer || 0, raidCfg.soakStaggerSec || 1.5);
+        boss.windupTimer = 0;
+        const ultB = raidCfg.soakUltBonus || 12;
+        for (let ui = 0; ui < players.length; ui++) {
+          if (isPlayerAlive(players[ui])) addUltCharge(ultB, players[ui]);
+        }
+        camera.shake = Math.max(camera.shake, 12);
+        if (SFX && typeof SFX.playUnlock === 'function') SFX.playUnlock();
+        spawnHitRing(boss.x, boss.y, boss.radius + 110, '#4ade80', 7, 0.42);
+        spawnParticles(boss.x, boss.y, '#4ade80', 24, 210, 3.5, 6.5);
+        spawnFloatText('✨ COUNTER SOAK!', boss.x, boss.y - boss.radius - 46, '#4ade80', 17, 2);
+        emitCoopFloatText('✨ COUNTER SOAK!', boss.x, boss.y - boss.radius - 46, '#4ade80', 17, 1);
+        emitCoopFx({ k: 'ring', x: boss.x, y: boss.y, r: boss.radius + 110, col: '#4ade80', lw: 7, d: 0.42 });
+      } else if (rA.t <= 0) {
+        for (let k = coopRaidEvents.length - 1; k >= 0; k--) {
+          if (coopRaidEvents[k].pairId === rA.pairId) coopRaidEvents.splice(k, 1);
+        }
+        const zB = getMonsterBoundsRect(boss.zoneId);
+        const missPct = raidCfg.soakMissDmgPct || 0.20;
+        for (let ui = 0; ui < players.length; ui++) {
+          const pl = players[ui];
+          if (isPlayerTargetable(pl) && pl.invulnTimer <= 0 && !isInsideHub(pl.x, pl.y) && zB && isInsideZone(pl.x, pl.y, zB)) {
+            damagePlayer(pl, Math.max(12, Math.round(pl.maxHp * missPct)), boss.x, boss.y, {
+              zoneId: boss.zoneId, isApexOrBoss: true, fromFinalBoss: !!boss.isFinalBoss, attacker: boss
+            });
+          }
+        }
+        camera.shake = Math.max(camera.shake, 13);
+        spawnHitRing(boss.x, boss.y, 380, '#f43f5e', 7, 0.45);
+        spawnFloatText('💥 SOAK MISSED!', boss.x, boss.y - boss.radius - 44, '#f43f5e', 16, 2);
+        emitCoopFloatText('💥 SOAK MISSED!', boss.x, boss.y - boss.radius - 44, '#f43f5e', 16, 1);
+        emitCoopFx({ k: 'ring', x: boss.x, y: boss.y, r: 380, col: '#f43f5e', lw: 7, d: 0.45 });
+      }
+    }
+  }
+
   function startBossUltWindup(boss, bAb, target, zBounds) {
     const ults = bAb && bAb.ults;
     if (!Array.isArray(ults) || ults.length === 0) return;
@@ -18505,6 +20547,13 @@ if (typeof window !== 'undefined') {
         });
       }
       boss.ultTargets = zones;
+      if (isCoopHost()) {
+        emitCoopFx({
+          k: 'bult_warn',
+          bn: boss.netId,
+          z: zones.map(zz => [Math.round(zz.x), Math.round(zz.y), Math.round(zz.radius), zz.element, zz.color])
+        });
+      }
     }
 
     if (isOnScreen(boss.x, boss.y, 520) || boss.isFinalBoss) {
@@ -18515,6 +20564,7 @@ if (typeof window !== 'undefined') {
 
   function executeBossUltimate(boss, ult, zBounds) {
     if (!ult) return;
+    const prevUltFxLen = bossUltFx.length;
     if (isOnScreen(boss.x, boss.y, 580) || boss.isFinalBoss) {
       if (SFX && typeof SFX.playBossUlt === 'function') SFX.playBossUlt(boss.type);
       camera.shake = Math.max(camera.shake, boss.isFinalBoss ? 16 : 11);
@@ -18732,6 +20782,9 @@ if (typeof window !== 'undefined') {
       });
       applyBossUltAreaHit(boss, boss.x, boss.y, rad, ultDmg, ult.statusZone || boss.zoneId, !!boss.isFinalBoss, ult.pullForce || 0);
     }
+    if (isCoopHost() && bossUltFx.length > prevUltFxLen) {
+      emitBossUltFxToGuest(bossUltFx[bossUltFx.length - 1], boss.type);
+    }
   }
 
   function spawnBossMinions(boss, bAb, zBounds) {
@@ -18789,7 +20842,7 @@ if (typeof window !== 'undefined') {
     });
 
     const baseBossName = (CONFIG.MONSTERS[pickType] && CONFIG.MONSTERS[pickType].name) || summoned.name;
-    bossUltFx.push({
+    const riftFx = {
       type: 'boss_summon_rift',
       x: sx,
       y: sy,
@@ -18799,7 +20852,9 @@ if (typeof window !== 'undefined') {
       bossName: baseBossName,
       life: 1.85,
       maxLife: 1.85
-    });
+    };
+    bossUltFx.push(riftFx);
+    if (isCoopHost()) emitBossUltFxToGuest(riftFx, 'worldEater');
     if (SFX && typeof SFX.playBossSummon === 'function') SFX.playBossSummon(true);
     camera.shake = Math.max(camera.shake, 14);
     spawnHitRing(sx, sy, 125, '#f43f5e', 6, 0.45);
@@ -18905,7 +20960,15 @@ if (typeof window !== 'undefined') {
       chillSlowMult: 1,
       burnTimer: 0,
       burnDps: 0,
-      burnTick: 0
+      burnTick: 0,
+      facingAngle: Math.PI,
+      tauntTargetId: null,
+      coopSoakTimer: 9.0,
+      coopRivalTimer: 10.0,
+      lastHitPlayerId: null,
+      lastHitAt: 0,
+      lastHitPhysical: false,
+      crushIcd: 0
     };
     monsters.push(boss);
     spawnHitRing(boss.x, boss.y, 130, '#f43f5e', 7, 0.5);
@@ -18992,14 +21055,13 @@ if (typeof window !== 'undefined') {
     const cScale = getCoopScale();
     if (cScale) {
       if (def.isRiftAnchor) {
-        scaledHp = Math.round(scaledHp * (cScale.weAnchorHp || 1.5));
+        scaledHp = Math.round(scaledHp * (cScale.weAnchorHp || 2.0));
       } else if (def.isApex || def.isBoss) {
-        scaledHp = Math.round(scaledHp * (cScale.bossHp || 1.65));
-        scaledDmg = Math.round(scaledDmg * (cScale.bossDmg || 1.1));
-        scaledDrops = Math.round(scaledDrops * (cScale.bossLootMult || 1.5));
+        scaledHp = Math.round(scaledHp * (cScale.bossHp || 2.25));
+        scaledDmg = Math.round(scaledDmg * (cScale.bossDmg || 1.22));
+        scaledDrops = Math.round(scaledDrops * (cScale.bossLootMult || 1.6));
       } else if (!def.isGoblin && !def.isTotem) {
-        scaledHp = Math.round(scaledHp * (cScale.mobHp || 1.35));
-        scaledDmg = Math.round(scaledDmg * (cScale.mobDmg || 1.0));
+        scaledHp = Math.round(scaledHp * (cScale.mobHp || 1.95));
       }
     }
 
@@ -19094,10 +21156,60 @@ if (typeof window !== 'undefined') {
       chillSlowMult: 1,
       burnTimer: 0,
       burnDps: 0,
-      burnTick: 0
+      burnTick: 0,
+      facingAngle: Math.atan2(CONFIG.BASE_Y - my, CONFIG.BASE_X - mx),
+      tauntTargetId: null,
+      coopAffix: null,
+      polarityElem: null,
+      polarityBroken: false,
+      linkNetId: 0,
+      linkBrokenAt: 0,
+      isVaultWarden: !!opts.isVaultWarden,
+      coopSoakTimer: 9.0,
+      coopRivalTimer: 10.0,
+      lastHitPlayerId: null,
+      lastHitAt: 0,
+      lastHitPhysical: false,
+      crushIcd: 0
     };
 
+    // Co-op 2.0 Elite Affixes (Co-op ONLY, zero in Solo!)
+    if (isCoopScalingActive() && !def.isBoss && !def.isApex && !def.isFinalBoss && !def.isGoblin && !def.isTotem && !def.isBossMinion && !opts.noCoopAffix) {
+      const affCfg = (getCoopCfg() && getCoopCfg().AFFIXES) || {};
+      const eligible = !!opts.forceAffix || def.archetype === 'brute' || getZoneTier(zone.id) >= 2;
+      if (eligible) {
+        const zRef = getZoneById(zone.id);
+        const inSanct = isPosInDeepSanctum(zRef, mx, my);
+        const affChance = opts.forceAffix ? 1.0 : (inSanct ? (affCfg.sanctumChance || 0.42) : (affCfg.outerChance || 0.22));
+        if (Math.random() < affChance) {
+          const pool = ['flank', 'link', 'polarity'];
+          const picked = opts.forceAffix || pool[Math.floor(Math.random() * pool.length)];
+          m.coopAffix = picked;
+          if (picked === 'polarity') {
+            const pElems = ['burn', 'frost', 'volt', 'void'];
+            m.polarityElem = pElems[Math.floor(Math.random() * pElems.length)];
+          }
+        }
+      }
+    }
+
     monsters.push(m);
+
+    // Spawn linked partner twin for 'link' affix
+    if (m.coopAffix === 'link' && !opts.isLinkPartner) {
+      const px = clamp(mx + (Math.random() < 0.5 ? 52 : -52), zb.x + pad, Math.max(zb.x + pad + 10, zb.x + zb.w - pad));
+      const py = clamp(my + (Math.random() < 0.5 ? 42 : -42), zb.y + pad, Math.max(zb.y + pad + 10, zb.y + zb.h - pad));
+      const partner = spawnMonster(zone, typeKey, { x: px, y: py }, {
+        noCoopAffix: true,
+        isLinkPartner: true,
+        isVaultWarden: !!opts.isVaultWarden
+      });
+      if (partner) {
+        partner.coopAffix = 'link';
+        m.linkNetId = partner.netId;
+        partner.linkNetId = m.netId;
+      }
+    }
     if ((m.isApex || m.isBoss) && !isSummonedBoss) {
       spawnHitRing(m.x, m.y, 110, m.isApex ? '#ef4444' : '#e879f9', 6, 0.45);
       spawnParticles(m.x, m.y, '#fde047', 26, 200);
@@ -19132,12 +21244,81 @@ if (typeof window !== 'undefined') {
       // Heroic Taunt: damaging an enemy targeting a Collector or Healer snaps aggro onto Player!
       if (m.windupTargetKind === 'collector' || (m.windupTarget && m.windupTarget.role === 'healer')) {
         m.tauntTimer = 3.5;
+        m.tauntTargetId = atkPlayer.id;
         spawnFloatText('🛡️ AGGRO!', m.x, m.y - m.radius - 26, '#38bdf8', 12, 1);
+      }
+      // Co-op Rival's Mark Intercept on partner hit!
+      if (isCoopHost() && (m.isApex || m.isFinalBoss)) {
+        tryInterceptRivalsMark(m, atkPlayer);
       }
     }
 
     // Apply unified vulnerability / mitigation multipliers (Stagger +40%, Brittle +20%/+30%, Void Cantor -40%, Null Obelisk +20%)
     finalDmg *= getUnitDamageTakenMult(m);
+
+    // Co-op 2.0 Elite Affix Modifiers & Physical Crush (Co-op ONLY!)
+    if (isCoopMode()) {
+      const affCfg = (getCoopCfg() && getCoopCfg().AFFIXES) || {};
+      if (m.coopAffix === 'flank' && !opts.isDoT && !opts.fromUlt) {
+        const faceA = typeof m.facingAngle === 'number' ? m.facingAngle : 0;
+        const fromA = Math.atan2(fromY - m.y, fromX - m.x);
+        const dAng = Math.abs(Math.atan2(Math.sin(fromA - faceA), Math.cos(fromA - faceA)));
+        const halfFront = (affCfg.flankArcRad || 1.92) * 0.5;
+        if (dAng <= halfFront) {
+          finalDmg *= (affCfg.flankFrontMult || 0.55);
+        } else if (dAng >= Math.PI - halfFront) {
+          finalDmg *= (affCfg.flankBackMult || 1.5);
+          if (fromPlayer && !opts.silentHit) {
+            spawnFloatText('🎯 FLANK!', m.x, m.y - m.radius - 28, '#fde047', 14, 2);
+            if (isCoopHost()) emitCoopFloatText('🎯 FLANK!', m.x, m.y - m.radius - 28, '#fde047', 14, 1);
+          }
+        }
+      } else if (m.coopAffix === 'link' && m.linkNetId) {
+        const lRange = affCfg.linkRange || 420;
+        const lPartner = monsters.find(o => o.hp > 0 && o.netId === m.linkNetId);
+        if (lPartner && distSq(m.x, m.y, lPartner.x, lPartner.y) <= lRange * lRange) {
+          finalDmg *= (affCfg.linkDrMult || 0.75);
+        }
+      } else if (m.coopAffix === 'polarity' && !m.polarityBroken) {
+        if (opts.fromUlt && fromPlayer) {
+          shatterPolarityShield(m, atkPlayer);
+        } else if (!opts.isDoT) {
+          const wepEl = eqWep && eqWep.element;
+          const matchesPol = !!wepEl && ((m.polarityElem === 'burn' && wepEl === 'flame') || m.polarityElem === wepEl);
+          if (!matchesPol) {
+            finalDmg *= (affCfg.polarityDrMult || 0.55);
+          }
+        }
+      }
+
+      // Physical Crush: paired player hit within 2.5s where either player uses a physical weapon!
+      if (fromPlayer && atkPlayer && eqWep && !opts.isDoT && !opts.noReaction) {
+        const nowSec = state.runTime || 0;
+        const isPhys = !eqWep.element || eqWep.element === 'physical';
+        const winSec = affCfg.crushWindowSec || 2.5;
+        if (
+          m.lastHitPlayerId &&
+          m.lastHitPlayerId !== atkPlayer.id &&
+          (nowSec - (m.lastHitAt || 0)) <= winSec &&
+          (m.crushIcd || 0) <= 0 &&
+          (isPhys || m.lastHitPhysical)
+        ) {
+          m.crushIcd = 1.6;
+          finalDmg *= 1 + (affCfg.crushBonusDmg || 0.25);
+          addBossPosture(m, (m.postureMax || 320) * (affCfg.crushPostureBonus || 0.20), true, atkPlayer);
+          shatterPolarityShield(m, atkPlayer);
+          spawnHitRing(m.x, m.y, m.radius + 54, '#fb923c', 5, 0.3);
+          spawnFloatText('💥 CRUSH!', m.x, m.y - m.radius - 36, '#fb923c', 16, 2);
+          if (isCoopHost()) {
+            emitCoopFloatText('💥 CRUSH!', m.x, m.y - m.radius - 36, '#fb923c', 16, 1);
+            emitCoopFx({ k: 'ring', x: m.x, y: m.y, r: m.radius + 54, col: '#fb923c', lw: 5, d: 0.3 });
+          }
+        }
+        m.lastHitPlayerId = atkPlayer.id;
+        m.lastHitAt = nowSec;
+        m.lastHitPhysical = isPhys;
+      }
+    }
 
     // Frontal Shield check (Crystal Titan -50% front, Apex Colossus -35% front; bypassed by flank/Heavy/Ult!)
     if ((m.type === 'crystalTitan' || m.type === 'apexColossus') && !opts.fromUlt && !opts.isDoT) {
@@ -19573,15 +21754,55 @@ if (typeof window !== 'undefined') {
     const zResKey = m.zoneId === 'meadow' ? 'slime' : m.zoneId === 'ember' ? 'ember' : m.zoneId === 'crystal' ? 'crystal' : 'void';
     const inSurge = !!(m.zoneId && zoneSurge[m.zoneId] && zoneSurge[m.zoneId].active);
     const zForSanct = getZoneById(m.zoneId);
-    const inDeepSanctum = !!(zForSanct && state.sanctumsUnlocked[zForSanct.id] && (
-      (zForSanct.sanctumSplit === 'east' && m.x > zForSanct.x + zForSanct.w * 0.55) ||
-      (zForSanct.sanctumSplit === 'north' && m.y < zForSanct.y + zForSanct.h * 0.45) ||
-      (zForSanct.sanctumSplit === 'west' && m.x < zForSanct.x + zForSanct.w * 0.45) ||
-      (zForSanct.sanctumSplit === 'south' && m.y > zForSanct.y + zForSanct.h * 0.55)
-    ));
-    const totalDrops = m.isFinalBoss && isCoopScalingActive()
-      ? Math.round(m.dropCount * (getCoopCfg().SCALE.bossLootMult || 1.5))
-      : m.dropCount;
+    const inDeepSanctum = isPosInDeepSanctum(zForSanct, m.x, m.y);
+
+    // Co-op 2.0: Link Twin Shatter & Vault Warden Boss Shard drop
+    if (isCoopHost()) {
+      const affCfg = (getCoopCfg() && getCoopCfg().AFFIXES) || {};
+      if (m.coopAffix === 'link' && m.linkNetId) {
+        const nowSec = state.runTime || 0;
+        const winSec = affCfg.linkWindowSec || 4.0;
+        if (m.linkBrokenAt && (nowSec - m.linkBrokenAt) <= winSec) {
+          const bonusRef = affCfg.linkBonusRefined || 2;
+          const dKey = m.dropType || zResKey;
+          for (let k = 0; k < bonusRef; k++) {
+            const a = (Math.PI * 2 * k) / bonusRef + rand(-0.35, 0.35);
+            spawnMergedDrop(dKey, true, m.zoneId, m.x, m.y, Math.cos(a) * 115, Math.sin(a) * 115, 14, 125, 1);
+          }
+          spawnHitRing(m.x, m.y, m.radius + 82, '#fde047', 6, 0.4);
+          spawnParticles(m.x, m.y, '#fde047', 22, 195, 3, 6.5);
+          spawnFloatText('💥 TWIN SHATTER! +2 REFINED', m.x, m.y - m.radius - 32, '#fde047', 16, 2);
+          emitCoopFloatText('💥 TWIN SHATTER! +2 REFINED', m.x, m.y - m.radius - 32, '#fde047', 16, 1);
+          emitCoopFx({ k: 'ring', x: m.x, y: m.y, r: m.radius + 82, col: '#fde047', lw: 6, d: 0.4 });
+        } else {
+          const lPartner = monsters.find(o => o !== m && o.hp > 0 && o.netId === m.linkNetId);
+          if (lPartner) {
+            lPartner.linkBrokenAt = nowSec;
+            spawnFloatText('🔗 LINK BROKEN! 4s', lPartner.x, lPartner.y - lPartner.radius - 26, '#fb923c', 13, 1);
+            emitCoopFloatText('🔗 LINK BROKEN! 4s', lPartner.x, lPartner.y - lPartner.radius - 26, '#fb923c', 13);
+          }
+        }
+      }
+      if (m.isVaultWarden) {
+        const vCfg = (getCoopCfg() && getCoopCfg().VAULT) || {};
+        if (Math.random() < (vCfg.wardenShardChance || 0.45)) {
+          state.abyssalShards = (state.abyssalShards || 0) + 1;
+          spawnFloatText('💠 +1 BOSS SHARD!', m.x, m.y - m.radius - 46, '#c084fc', 16, 2);
+          emitCoopFloatText('💠 +1 BOSS SHARD!', m.x, m.y - m.radius - 46, '#c084fc', 16, 1);
+          markCoopStateDirty();
+        }
+      }
+    }
+
+    let totalDrops = m.dropCount;
+    if (isCoopScalingActive()) {
+      const scLoot = getCoopCfg().SCALE;
+      if (m.isFinalBoss) {
+        totalDrops = Math.round(totalDrops * (scLoot.bossLootMult || 1.6));
+      } else if (m.coopAffix && !m.isApex && !m.isBoss) {
+        totalDrops = Math.max(totalDrops + 1, Math.round(totalDrops * (scLoot.eliteLootMult || 1.45)));
+      }
+    }
     for (let i = 0; i < totalDrops; i++) {
       const a = (Math.PI * 2 * i) / Math.max(1, totalDrops) + rand(-0.3, 0.3);
       const spd = m.isBoss || m.isApex || m.isGoblin ? rand(75, 195) : rand(45, 105);
@@ -19601,7 +21822,8 @@ if (typeof window !== 'undefined') {
     clearUnitStatuses(p, false);
     const wasInArena = isInsideBossArena(p.x, p.y);
     const worldEater = monsters.find(m => m.hp > 0 && m.isFinalBoss);
-    const wasNearWE = worldEater && dist(p.x, p.y, worldEater.x, worldEater.y) < 600;
+    const weEngageR = worldEater ? Math.max(600, getWorldEaterEngageRadius(worldEater)) : 600;
+    const wasNearWE = worldEater && dist(p.x, p.y, worldEater.x, worldEater.y) < weEngageR;
 
     if (p === localPlayer) {
       SFX.playDeath();
@@ -19661,7 +21883,7 @@ if (typeof window !== 'undefined') {
     // World Eater zone invasion triggers ONLY when NO living player remains in Arena / near WE!
     if (worldEater && (wasInArena || wasNearWE)) {
       const anyLivingFightingWE = players.some(
-        pl => isPlayerAlive(pl) && (isInsideBossArena(pl.x, pl.y) || dist(pl.x, pl.y, worldEater.x, worldEater.y) < 600)
+        pl => isPlayerAlive(pl) && (isInsideBossArena(pl.x, pl.y) || dist(pl.x, pl.y, worldEater.x, worldEater.y) < weEngageR)
       );
       if (!anyLivingFightingWE) {
         teleportWorldEaterToNextZone(worldEater);
@@ -19673,6 +21895,24 @@ if (typeof window !== 'undefined') {
     if (!p || p.dead || p.downed || p.paused || p.invulnTimer > 0) return;
     const isTick = !!opts.isStatusTick;
     let finalDmg = isTick ? Math.max(1, Math.round(dmg)) : Math.max(1, Math.round(dmg * getUnitDamageTakenMult(p)));
+    // Co-op 2.0: Extra mobDmg (1.18x) applies ONLY against players (not bots!), plus Rival's Mark (+25% melee taken)!
+    if (!isTick && isCoopScalingActive()) {
+      const cSc = getCoopCfg().SCALE;
+      const isBossHit = !!(opts.fromFinalBoss || opts.isApexOrBoss || (opts.attacker && (opts.attacker.isApex || opts.attacker.isBoss || opts.attacker.isFinalBoss)));
+      if (!isBossHit && (cSc.mobDmg || 1.0) > 1.0) {
+        finalDmg = Math.max(1, Math.round(finalDmg * cSc.mobDmg));
+      }
+      if (!opts.isProjectile && opts.attacker && coopRaidEvents.length > 0) {
+        const raidCfg = (getCoopCfg() && getCoopCfg().RAID) || {};
+        for (let ri = 0; ri < coopRaidEvents.length; ri++) {
+          const rev = coopRaidEvents[ri];
+          if (rev.k === 'mark' && rev.pid === p.id && rev.bossId === opts.attacker.netId) {
+            finalDmg = Math.max(1, Math.round(finalDmg * (1 + (raidCfg.rivalBonusDmg || 0.25))));
+            break;
+          }
+        }
+      }
+    }
     // Blood Shield absorption (Crimson Fang + Melee) & Recall Channel interrupt on direct hits!
     if (!isTick) {
       if (p.recallTimer > 0) {
@@ -19832,7 +22072,19 @@ if (typeof window !== 'undefined') {
     if (ally.dead) return;
     if (ally.spawnInvuln > 0) return;
     const isTick = !!opts.isStatusTick;
-    const finalDmg = isTick ? Math.max(1, Math.round(dmg)) : Math.max(1, Math.round(dmg * getUnitDamageTakenMult(ally)));
+    let finalDmg = isTick ? Math.max(1, Math.round(dmg)) : Math.max(1, Math.round(dmg * getUnitDamageTakenMult(ally)));
+    // Co-op 2.0: Mitigate Co-op elite/affix/boss bonus damage against fixed-stat bots (0.78x)
+    if (!isTick && isCoopScalingActive()) {
+      const fromCoopEliteOrBoss = !!(
+        byFinalBoss ||
+        opts.isApexOrBoss ||
+        (opts.attacker && (opts.attacker.coopAffix || opts.attacker.isApex || opts.attacker.isBoss || opts.attacker.isFinalBoss))
+      );
+      if (fromCoopEliteOrBoss) {
+        const botMit = (getCoopCfg().SCALE && getCoopCfg().SCALE.botCoopDmgMitigation) || 0.78;
+        finalDmg = Math.max(1, Math.round(finalDmg * botMit));
+      }
+    }
     ally.hp = Math.max(0, ally.hp - finalDmg);
     ally.hitFlash = isTick ? Math.max(ally.hitFlash, 0.08) : 0.16;
     if (ally.combatTimer !== undefined) ally.combatTimer = 3.0;
@@ -19959,7 +22211,8 @@ if (typeof window !== 'undefined') {
     const refLvl = (state.refineryLevels && state.refineryLevels[res.zone]) || 1;
     const refMult = item.refined ? (refLvl === 3 ? 1.75 : refLvl === 2 ? 1.35 : 1.0) : 1.0;
     const greedMult = fromPlayer ? getPlayerGreedMult(sellerPlayer || localPlayer) : 1.0;
-    return Math.round(base * tierMult * stallMult * alchMult * refMult * greedMult * getGoldMult());
+    const frenzyGoldMult = (isCoopMode() && coopDuoFrenzyTimer > 0) ? ((getCoopCfg().VAULT && getCoopCfg().VAULT.frenzyGoldMult) || 1.25) : 1.0;
+    return Math.round(base * tierMult * stallMult * alchMult * refMult * greedMult * getGoldMult() * frenzyGoldMult);
   }
 
   // ==================== RELICS, ACHIEVEMENTS, DASH, ULTIMATES & DYNAMIC EVENTS ====================
@@ -20265,6 +22518,18 @@ if (typeof window !== 'undefined') {
     }
 
     // Dash-Rally: Dashing within 90px of friendly bots grants +25% speed & temp shield (3s)!
+    // Co-op Rival's Mark Intercept: partner dashing near the marking boss snaps aggro!
+    if (isCoopHost() && coopRaidEvents.length > 0) {
+      for (let ri = coopRaidEvents.length - 1; ri >= 0; ri--) {
+        const rev = coopRaidEvents[ri];
+        if (rev.k === 'mark' && rev.pid !== u.id) {
+          const mBoss = monsters.find(mm => mm.hp > 0 && mm.netId === rev.bossId);
+          if (mBoss && distSq(u.x, u.y, mBoss.x, mBoss.y) <= (mBoss.radius + 145) * (mBoss.radius + 145)) {
+            tryInterceptRivalsMark(mBoss, u);
+          }
+        }
+      }
+    }
     hunters.forEach(h => {
       if (!h.dead && (h.rallyIcd || 0) <= 0 && distSq(u.x, u.y, h.x, h.y) <= 95 * 95) {
         h.rallyTimer = 3.0;
@@ -20758,6 +23023,19 @@ if (typeof window !== 'undefined') {
       coopSession.joinBossTimer = Math.max(0, coopSession.joinBossTimer - dt);
       if (coopSession.joinBossTimer <= 0 && elCoopJoinBossBanner) elCoopJoinBossBanner.hidden = true;
     }
+    if (coopDuoFrenzyTimer > 0) {
+      coopDuoFrenzyTimer = Math.max(0, coopDuoFrenzyTimer - dt);
+    }
+    for (let ri = coopRaidEvents.length - 1; ri >= 0; ri--) {
+      coopRaidEvents[ri].t = Math.max(0, (coopRaidEvents[ri].t || 0) - dt);
+    }
+    if (coopDuoFrenzyTimer > 0) {
+      coopDuoFrenzyTimer = Math.max(0, coopDuoFrenzyTimer - dt);
+    }
+    if (gameMode === 'coop_host') {
+      updateCoopVaults(dt);
+      updateCoopRaidEvents(dt);
+    }
 
     // Co-op disconnect scaling revert countdown (reverts boss/mob scaling 10s after partner disconnects)
     if (gameMode === 'coop_host' && coopSession.scaleRevertTimer > 0) {
@@ -20842,7 +23120,8 @@ if (typeof window !== 'undefined') {
               } else if (lm.kind === 'obelisk') {
                 if (pl.status) pl.status.corrupt = 0;
                 spawnHitRing(lm.x, lm.y, 85, '#c084fc', 5, 0.32);
-                const all3 = ['obelisk_1', 'obelisk_2', 'obelisk_3'].every(id => (landmarkCds[id] || 0) > 0);
+                const obelisks = CONFIG.LANDMARKS.filter(l => l.kind === 'obelisk');
+                const all3 = obelisks.length > 0 && obelisks.every(l => (landmarkCds[l.id] || 0) > 0);
                 if (all3) {
                   voidObeliskShredTimer = 45.0;
                   monsters.forEach(mm => { if (mm.hp > 0 && mm.type === 'voidBoss') mm.obeliskShredTimer = 45.0; });
@@ -22031,7 +24310,13 @@ if (typeof window !== 'undefined') {
       if (m.cantorShieldTimer > 0) m.cantorShieldTimer = Math.max(0, m.cantorShieldTimer - dt);
       if (m.obeliskShredTimer > 0) m.obeliskShredTimer = Math.max(0, m.obeliskShredTimer - dt);
       if (m.reactionIcd > 0) m.reactionIcd = Math.max(0, m.reactionIcd - dt);
-      if (m.tauntTimer > 0) m.tauntTimer = Math.max(0, m.tauntTimer - dt);
+      if (m.tauntTimer > 0) {
+        m.tauntTimer = Math.max(0, m.tauntTimer - dt);
+        if (m.tauntTimer <= 0) m.tauntTargetId = null;
+      }
+      if (m.crushIcd > 0) m.crushIcd = Math.max(0, m.crushIcd - dt);
+      if (m.coopSoakTimer > 0) m.coopSoakTimer = Math.max(0, m.coopSoakTimer - dt);
+      if (m.coopRivalTimer > 0) m.coopRivalTimer = Math.max(0, m.coopRivalTimer - dt);
       if (m.primers) {
         if (m.primers.flame > 0) m.primers.flame = Math.max(0, m.primers.flame - dt);
         if (m.primers.frost > 0) m.primers.frost = Math.max(0, m.primers.frost - dt);
@@ -22105,21 +24390,25 @@ if (typeof window !== 'undefined') {
         }
       }
 
-      // 3-Act Eternal World Eater Raid: Act II (<=65% HP: 3 Destructible Rift Anchors + Cosmic Shield) & Act III (<=30% HP: Abyssal Miasma)!
+      // 3-Act Eternal World Eater Raid: Act II (<=65% HP: 3 Solo / 4 Co-op Destructible Rift Anchors + Cosmic Shield) & Act III (<=30% HP: Abyssal Miasma)!
       if (m.isFinalBoss && !m.act2Triggered && m.hp <= m.maxHp * (hasSeal('frenzy') ? 0.72 : 0.65)) {
         m.act2Triggered = true;
         m.act2ShieldActive = true;
+        const anchorCount = isCoopScalingActive() ? ((getCoopCfg().SCALE && getCoopCfg().SCALE.weAnchorCount) || 4) : 3;
         const bRect = getMonsterBoundsRect(m.zoneId);
         if (bRect) {
           const fakeZ = { id: m.zoneId, x: bRect.x, y: bRect.y, w: bRect.w, h: bRect.h };
-          for (let k = 0; k < 3; k++) {
-            const a = (Math.PI * 2 * k) / 3 - Math.PI / 2;
-            const ax = clamp(m.x + Math.cos(a) * 210, bRect.x + 90, bRect.x + bRect.w - 90);
-            const ay = clamp(m.y + Math.sin(a) * 210, bRect.y + 90, bRect.y + bRect.h - 90);
+          const anchorDist = anchorCount >= 4 ? 265 : 210;
+          const startAng = anchorCount >= 4 ? Math.PI / 4 : -Math.PI / 2;
+          for (let k = 0; k < anchorCount; k++) {
+            const a = startAng + (Math.PI * 2 * k) / anchorCount;
+            const ax = clamp(m.x + Math.cos(a) * anchorDist, bRect.x + 90, bRect.x + bRect.w - 90);
+            const ay = clamp(m.y + Math.sin(a) * anchorDist, bRect.y + 90, bRect.y + bRect.h - 90);
             spawnMonster(fakeZ, 'riftAnchor', { x: ax, y: ay }, { totemOwnerId: m.id });
           }
         }
-        showToast('🔮 WORLD EATER ACT II: Shatter all 3 RIFT ANCHORS to break Cosmic Shield!');
+        const aMsg = `🔮 WORLD EATER ACT II: Shatter all ${anchorCount} RIFT ANCHORS to break Cosmic Shield!`;
+        showToast(aMsg); emitCoopToast(aMsg);
       }
       if (m.isFinalBoss && !m.act3Triggered && m.hp <= m.maxHp * 0.30) {
         m.act3Triggered = true;
@@ -22260,8 +24549,13 @@ if (typeof window !== 'undefined') {
       // World Eater escapes the Abyssal Arena (or roams to another zone) ONLY if left without a player fight!
       if (m.isFinalBoss) {
         const zB = getMonsterBoundsRect(m.zoneId);
+        const engR = getWorldEaterEngageRadius(m);
         const playerEngaging = players.some(
-          pl => isPlayerAlive(pl) && (m.playerSuppressTimer > 0 || (zB && isInsideZone(pl.x, pl.y, zB) && dist(pl.x, pl.y, m.x, m.y) < 540))
+          pl => isPlayerAlive(pl) && (
+            m.playerSuppressTimer > 0 ||
+            (m.zoneId === 'boss_arena' && isInsideBossArena(pl.x, pl.y)) ||
+            (zB && isInsideZone(pl.x, pl.y, zB) && dist(pl.x, pl.y, m.x, m.y) < engR)
+          )
         );
         if (playerEngaging) {
           m.escapeTimer = m.zoneId === 'boss_arena' ? 32.0 : 38.0;
@@ -22404,7 +24698,7 @@ if (typeof window !== 'undefined') {
           const h = chargeHunters[hi];
           const hr = m.radius + h.radius + 6;
           if (!h.dead && distSq(m.x, m.y, h.x, h.y) <= hr * hr) {
-            damageAlly(h, Math.round(m.dmg * 1.15), m.x, m.y, 'Hunter', m.isFinalBoss, { zoneId: m.zoneId, isApexOrBoss: true });
+            damageAlly(h, Math.round(m.dmg * 1.15), m.x, m.y, 'Hunter', m.isFinalBoss, { zoneId: m.zoneId, isApexOrBoss: true, attacker: m });
             m.chargingTime = 0;
             break;
           }
@@ -22453,9 +24747,9 @@ if (typeof window !== 'undefined') {
               if (wKind === 'player') {
                 damagePlayer(wt, m.dmg, m.x, m.y, { zoneId: effStatusZone, isApexOrBoss: effBossFlag, fromFinalBoss: effFinal, attacker: m });
               } else if (wKind === 'hunter') {
-                damageAlly(wt, m.dmg, m.x, m.y, 'Hunter', effFinal, { zoneId: effStatusZone, isApexOrBoss: effBossFlag });
+                damageAlly(wt, m.dmg, m.x, m.y, 'Hunter', effFinal, { zoneId: effStatusZone, isApexOrBoss: effBossFlag, attacker: m });
               } else if (wKind === 'collector') {
-                damageAlly(wt, m.dmg, m.x, m.y, 'Bot', effFinal, { zoneId: effStatusZone, isApexOrBoss: effBossFlag });
+                damageAlly(wt, m.dmg, m.x, m.y, 'Bot', effFinal, { zoneId: effStatusZone, isApexOrBoss: effBossFlag, attacker: m });
               }
             }
           }
@@ -22468,43 +24762,62 @@ if (typeof window !== 'undefined') {
       let target = null;
       let targetKind = null;
       let bestDSq = effectiveAggro * effectiveAggro;
+      let tauntLocked = false;
 
-      for (let pi = 0; pi < players.length; pi++) {
-        const pl = players[pi];
-        if (isPlayerTargetable(pl) && zBounds && isInsideZone(pl.x, pl.y, zBounds) && pl.invulnTimer <= 0) {
-          const dpSq = distSq(m.x, m.y, pl.x, pl.y);
-          if (dpSq < bestDSq) {
-            bestDSq = dpSq;
-            target = pl;
-            targetKind = 'player';
-          }
+      // Wire m.tauntTimer + m.tauntTargetId so tanking / Rival's Mark Intercept genuinely holds aggro!
+      if ((m.tauntTimer || 0) > 0) {
+        let tPl = null;
+        if (m.tauntTargetId) {
+          tPl = players.find(pl => pl.id === m.tauntTargetId);
+        } else {
+          tPl = player;
+        }
+        if (tPl && isPlayerTargetable(tPl) && zBounds && isInsideZone(tPl.x, tPl.y, zBounds)) {
+          target = tPl;
+          targetKind = 'player';
+          bestDSq = distSq(m.x, m.y, tPl.x, tPl.y);
+          tauntLocked = true;
         }
       }
 
-      const zHunters = huntersByZone[m.zoneId];
-      if (zHunters && zBounds) {
-        for (let hi = 0; hi < zHunters.length; hi++) {
-          const h = zHunters[hi];
-          if (h.dead || !isInsideZone(h.x, h.y, zBounds)) continue;
-          const dhSq = distSq(m.x, m.y, h.x, h.y);
-          if (dhSq < bestDSq) {
-            bestDSq = dhSq;
-            target = h;
-            targetKind = 'hunter';
+      if (!tauntLocked) {
+        for (let pi = 0; pi < players.length; pi++) {
+          const pl = players[pi];
+          if (isPlayerTargetable(pl) && zBounds && isInsideZone(pl.x, pl.y, zBounds) && pl.invulnTimer <= 0) {
+            const dpSq = distSq(m.x, m.y, pl.x, pl.y);
+            if (dpSq < bestDSq) {
+              bestDSq = dpSq;
+              target = pl;
+              targetKind = 'player';
+            }
           }
         }
-      }
 
-      const zCollectors = collectorsByZone[m.zoneId];
-      if (zCollectors && zBounds) {
-        for (let ci = 0; ci < zCollectors.length; ci++) {
-          const c = zCollectors[ci];
-          if (c.dead || !isInsideZone(c.x, c.y, zBounds)) continue;
-          const dcSq = distSq(m.x, m.y, c.x, c.y);
-          if (dcSq < bestDSq * 0.7225) {
-            bestDSq = dcSq;
-            target = c;
-            targetKind = 'collector';
+        const zHunters = huntersByZone[m.zoneId];
+        if (zHunters && zBounds) {
+          for (let hi = 0; hi < zHunters.length; hi++) {
+            const h = zHunters[hi];
+            if (h.dead || !isInsideZone(h.x, h.y, zBounds)) continue;
+            const dhSq = distSq(m.x, m.y, h.x, h.y);
+            if (dhSq < bestDSq) {
+              bestDSq = dhSq;
+              target = h;
+              targetKind = 'hunter';
+            }
+          }
+        }
+
+        const zCollectors = collectorsByZone[m.zoneId];
+        if (zCollectors && zBounds) {
+          for (let ci = 0; ci < zCollectors.length; ci++) {
+            const c = zCollectors[ci];
+            if (c.dead || !isInsideZone(c.x, c.y, zBounds)) continue;
+            const dcSq = distSq(m.x, m.y, c.x, c.y);
+            if (dcSq < bestDSq * 0.7225) {
+              bestDSq = dcSq;
+              target = c;
+              targetKind = 'collector';
+            }
           }
         }
       }
@@ -22512,6 +24825,7 @@ if (typeof window !== 'undefined') {
 
       if (target) {
         const ang = Math.atan2(target.y - m.y, target.x - m.x);
+        m.facingAngle = ang;
 
         if (m.archetype === 'ranged') {
           if (bestD > m.attackRange - 15) {
@@ -22710,6 +25024,48 @@ if (typeof window !== 'undefined') {
 
           // UNIFIED BOSS ULTIMATES & UNIQUE MINION SUMMON LOOP (all 6 Bosses: Apex x4, Void Overlord, World Eater!)
           if (m.isApex || m.isBoss || m.isFinalBoss) {
+            // Co-op 2.0 2-Player Raid Boss Mechanics (Twin Soak Rings & Rival's Mark — Co-op ONLY!)
+            if (isCoopScalingActive() && zBounds && players.length >= 2 && coopSession.partnerConnected) {
+              const raidCfg = (getCoopCfg() && getCoopCfg().RAID) || {};
+              const p1In = isPlayerTargetable(players[0]) && isInsideZone(players[0].x, players[0].y, zBounds);
+              const p2In = isPlayerTargetable(players[1]) && isInsideZone(players[1].x, players[1].y, zBounds);
+
+              // Twin Soak Rings: Void Overlord P2 & World Eater Act I/III every 15s
+              const canSoak = (m.isBoss && m.phase2Done) || (m.isFinalBoss && (!m.act2Triggered || m.act3Triggered));
+              if (canSoak && p1In && p2In && (m.coopSoakTimer || 0) <= 0) {
+                const hasSoak = coopRaidEvents.some(ev => ev.k === 'soak' && ev.bossId === m.netId);
+                if (!hasSoak) {
+                  m.coopSoakTimer = raidCfg.soakCooldown || 15.0;
+                  const sRad = raidCfg.soakRadius || 70;
+                  const halfSp = (raidCfg.soakSpacing || 360) * 0.5;
+                  const sDur = raidCfg.soakDuration || 4.8;
+                  const sAng = Math.random() * Math.PI * 2;
+                  const padS = sRad + 26;
+                  const ax = clamp(m.x + Math.cos(sAng) * halfSp, zBounds.x + padS, zBounds.x + zBounds.w - padS);
+                  const ay = clamp(m.y + Math.sin(sAng) * halfSp, zBounds.y + padS, zBounds.y + zBounds.h - padS);
+                  const bx = clamp(m.x - Math.cos(sAng) * halfSp, zBounds.x + padS, zBounds.x + zBounds.w - padS);
+                  const by = clamp(m.y - Math.sin(sAng) * halfSp, zBounds.y + padS, zBounds.y + zBounds.h - padS);
+                  const pid = 'sk_' + nextNetId++;
+                  coopRaidEvents.push({ k: 'soak', id: nextNetId++, pairId: pid, bossId: m.netId, zoneId: m.zoneId, x: ax, y: ay, r: sRad, t: sDur, maxT: sDur, soaked: false });
+                  coopRaidEvents.push({ k: 'soak', id: nextNetId++, pairId: pid, bossId: m.netId, zoneId: m.zoneId, x: bx, y: by, r: sRad, t: sDur, maxT: sDur, soaked: false });
+                  const skMsg = '✨ TWIN SOAK RINGS! Stand in opposite rings to COUNTER!';
+                  showToast(skMsg); emitCoopToast(skMsg);
+                }
+              }
+
+              // Rival's Mark: Apexes & World Eater every 14s
+              if ((m.isApex || m.isFinalBoss) && targetKind === 'player' && target && p1In && p2In && (m.coopRivalTimer || 0) <= 0) {
+                const hasMark = coopRaidEvents.some(ev => ev.k === 'mark' && ev.bossId === m.netId);
+                if (!hasMark) {
+                  m.coopRivalTimer = raidCfg.rivalInterval || 14.0;
+                  const mDur = raidCfg.rivalDuration || 5.0;
+                  coopRaidEvents.push({ k: 'mark', id: nextNetId++, bossId: m.netId, zoneId: m.zoneId, pid: target.id, t: mDur, maxT: mDur });
+                  spawnFloatText("🎯 RIVAL'S MARK!", target.x, target.y - 44, '#f43f5e', 15, 2);
+                  emitCoopFloatText("🎯 RIVAL'S MARK!", target.x, target.y - 44, '#f43f5e', 15, 1);
+                }
+              }
+            }
+
             const bAb = getBossAbilityForType(m.type);
             if (bAb) {
               // 1. Telegraphed Boss Ultimate (guarded by Global Boss Ult Mutex so mobile players never face overlapping Ults!)
@@ -22741,6 +25097,7 @@ if (typeof window !== 'undefined') {
         }
         m.vx = lerp(m.vx, Math.cos(m.wanderAngle) * effMoveSpeed * 0.45, Math.min(1, dt * 4));
         m.vy = lerp(m.vy, Math.sin(m.wanderAngle) * effMoveSpeed * 0.45, Math.min(1, dt * 4));
+        m.facingAngle = m.wanderAngle;
       }
 
       m.x += m.vx * dt;
@@ -23598,7 +25955,7 @@ if (typeof window !== 'undefined') {
           const h = epHunters[hi];
           const hr = h.radius + ep.radius;
           if (!h.dead && distSq(ep.x, ep.y, h.x, h.y) <= hr * hr) {
-            damageAlly(h, ep.dmg, ep.x, ep.y, `${z ? z.name : ''} Hunter`, !!ep.fromFinalBoss, { zoneId: ep.zoneId, isApexOrBoss: !!ep.isApexOrBoss, isProjectile: true, pullX: ep.pullX, pullY: ep.pullY });
+            damageAlly(h, ep.dmg, ep.x, ep.y, `${z ? z.name : ''} Hunter`, !!ep.fromFinalBoss, { zoneId: ep.zoneId, isApexOrBoss: !!ep.isApexOrBoss, isProjectile: true, pullX: ep.pullX, pullY: ep.pullY, attacker: ep.attacker || null });
             hit = true;
             break;
           }
@@ -23611,7 +25968,7 @@ if (typeof window !== 'undefined') {
           const c = epCols[ci];
           const cr = c.radius + ep.radius;
           if (!c.dead && distSq(ep.x, ep.y, c.x, c.y) <= cr * cr) {
-            damageAlly(c, ep.dmg, ep.x, ep.y, `${z ? z.name : ''} Bot`, !!ep.fromFinalBoss, { zoneId: ep.zoneId, isApexOrBoss: !!ep.isApexOrBoss, isProjectile: true, pullX: ep.pullX, pullY: ep.pullY });
+            damageAlly(c, ep.dmg, ep.x, ep.y, `${z ? z.name : ''} Bot`, !!ep.fromFinalBoss, { zoneId: ep.zoneId, isApexOrBoss: !!ep.isApexOrBoss, isProjectile: true, pullX: ep.pullX, pullY: ep.pullY, attacker: ep.attacker || null });
             hit = true;
             break;
           }
@@ -23778,7 +26135,7 @@ if (typeof window !== 'undefined') {
       state.recruitCounts[r.id] = (state.recruitCounts[r.id] || 0) + 1;
       state.padPaid[r.id] = 0;
       const cnt = state.recruitCounts[r.id];
-      spawnFloatText(`${r.icon} ${r.label} (${cnt}/${r.maxCount})`, p.x, p.y - 26, '#86efac', 15);
+      spawnFloatText(`${r.icon} ${r.label} (${cnt}/${getRecruitPadMax(r)})`, p.x, p.y - 26, '#86efac', 15);
       rebuildAutomationEntities();
     } else if (p.kind === 'upgrade') {
       const u = p.upgrade;
@@ -23938,6 +26295,40 @@ if (typeof window !== 'undefined') {
           const pHpPct = Math.round(clamp((remotePlayer.hp / Math.max(1, remotePlayer.maxHp)) * 100, 0, 100));
           elCoopPartnerHp.textContent = `${remotePlayer.name || 'P2'} ${pHpPct}%`;
         }
+      }
+    }
+
+    // Co-op 2.0 Status Pills (strictly hidden in Solo Mode!)
+    if (elCoopFrenzyPill) {
+      const frenzyOn = isCoopMode() && coopDuoFrenzyTimer > 0.05;
+      elCoopFrenzyPill.classList.toggle('active', frenzyOn);
+      elCoopFrenzyPill.hidden = !frenzyOn;
+      if (frenzyOn && elCoopFrenzyText) {
+        elCoopFrenzyText.textContent = `⚡ DUO FRENZY ${Math.ceil(coopDuoFrenzyTimer)}s`;
+      }
+    }
+    if (elCoopVaultAlert) {
+      let waitZone = null;
+      if (isCoopMode() && coopSession.partnerConnected && coopVaults.length > 0) {
+        const localIsP1 = localPlayer === players[0];
+        for (let vi = 0; vi < coopVaults.length; vi++) {
+          const vs = coopVaults[vi];
+          if (!state.unlockedZones[vs.zone] || vs.cd > 0) continue;
+          const partnerOn = localIsP1 ? vs.p2On : vs.p1On;
+          const localOn = localIsP1 ? vs.p1On : vs.p2On;
+          if (partnerOn && !localOn) {
+            waitZone = vs.zone;
+            break;
+          }
+        }
+      }
+      const alertOn = !!waitZone;
+      elCoopVaultAlert.classList.toggle('active', alertOn);
+      elCoopVaultAlert.hidden = !alertOn;
+      if (alertOn && elCoopVaultAlertText) {
+        const vz = getZoneById(waitZone);
+        const zShort = vz ? vz.name.split(' ')[0] : 'Vault';
+        elCoopVaultAlertText.textContent = `🔑 Partner on ${zShort} Vault Plate!`;
       }
     }
 
@@ -24300,14 +26691,53 @@ if (typeof window !== 'undefined') {
     drawZoneRefineriesAndConveyors(now);
     drawBaseStructures(now);
     drawLandmarksAndSanctums(now);
+    const nowSec = now * 0.001;
+    if (isCoopMode() && CONFIG.COOP_LAYOUT && Array.isArray(CONFIG.COOP_LAYOUT.COOP_VAULTS) && window.GAME_VISUALS && GAME_VISUALS.drawCoopVault) {
+      const vDefs = CONFIG.COOP_LAYOUT.COOP_VAULTS;
+      for (let vi = 0; vi < vDefs.length; vi++) {
+        const vd = vDefs[vi];
+        const ar = vd.alcoveRect;
+        if (ar && !rectOnScreen(ar.x - 40, ar.y - 40, ar.w + 80, ar.h + 80, 30)) continue;
+        const vs = coopVaultById[vd.id] || { prog: 0, cd: 0, p1On: false, p2On: false, aOn: false, bOn: false };
+        GAME_VISUALS.drawCoopVault(ctx, vd, vs, nowSec, !!state.unlockedZones[vd.zone]);
+      }
+    }
     drawActivePads(now);
     drawAllyRespawnPads();
     drawGroundHazards();
+    if (isCoopMode() && coopRaidEvents.length > 0 && window.GAME_VISUALS && GAME_VISUALS.drawCoopRaidMechanics) {
+      GAME_VISUALS.drawCoopRaidMechanics(ctx, coopRaidEvents, monsters, players, nowSec);
+    }
     if (window.GAME_VISUALS && GAME_VISUALS.drawMeteors) {
       GAME_VISUALS.drawMeteors(ctx, meteors, isOnScreen, tNow);
     }
     drawDrops();
     drawMonsters(tNow);
+    if (isCoopMode() && window.GAME_VISUALS && GAME_VISUALS.drawCoopEliteOverlay) {
+      let mobByNet = null;
+      for (let mi = 0; mi < monsters.length; mi++) {
+        const m = monsters[mi];
+        if (!m.coopAffix || m.hp <= 0) continue;
+        if (m.coopAffix === 'polarity' && m.polarityBroken) continue;
+        let linkedPartner = null;
+        if (m.coopAffix === 'link' && m.linkNetId) {
+          if (!mobByNet) {
+            mobByNet = Object.create(null);
+            for (let k = 0; k < monsters.length; k++) {
+              if (monsters[k].hp > 0) mobByNet[monsters[k].netId] = monsters[k];
+            }
+          }
+          const lpMob = mobByNet[m.linkNetId];
+          if (lpMob && lpMob.hp > 0 && m.netId < lpMob.netId) {
+            linkedPartner = lpMob;
+          }
+          if (!isOnScreen(m.x, m.y, m.radius + 90) && (!linkedPartner || !isOnScreen(linkedPartner.x, linkedPartner.y, 90))) continue;
+        } else if (!isOnScreen(m.x, m.y, m.radius + 90)) {
+          continue;
+        }
+        GAME_VISUALS.drawCoopEliteOverlay(ctx, m, linkedPartner, nowSec);
+      }
+    }
     drawHunters();
     drawCollectors();
     if (window.GAME_VISUALS && GAME_VISUALS.drawDashAfterimages) {
@@ -27279,7 +29709,7 @@ if (typeof window !== 'undefined') {
         target = affordable;
         color = '#4ade80';
       } else if (state.lifetimeGold < 25 && lp.bag.length < 3) {
-        target = { x: 2750, y: 1800 };
+        target = { x: CONFIG.ZONES[0].x + 210, y: CONFIG.BASE_Y };
         color = '#38bdf8';
       }
     }
@@ -27346,6 +29776,36 @@ if (typeof window !== 'undefined') {
       const a = CONFIG.BOSS_ARENA;
       ctx.fillStyle = '#4c0519';
       ctx.fillRect(mx + a.x * scaleX, my + a.y * scaleY, a.w * scaleX, a.h * scaleY);
+    }
+
+    // Co-op 2.0 Dual-Pad Vault diamond markers on Minimap (Co-op ONLY!)
+    if (isCoopMode() && CONFIG.COOP_LAYOUT && Array.isArray(CONFIG.COOP_LAYOUT.COOP_VAULTS)) {
+      const vDefs = CONFIG.COOP_LAYOUT.COOP_VAULTS;
+      for (let vi = 0; vi < vDefs.length; vi++) {
+        const vd = vDefs[vi];
+        if (!state.unlockedZones[vd.zone]) continue;
+        const vs = coopVaultById[vd.id];
+        const onCd = !!(vs && vs.cd > 0);
+        const oneWaiting = !!(vs && !onCd && coopSession.partnerConnected && (vs.p1On !== vs.p2On));
+        const vx = mx + vd.x * scaleX;
+        const vy = my + vd.y * scaleY;
+        const dr = 3.6;
+        ctx.fillStyle = onCd ? '#64748b' : '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(vx, vy - dr);
+        ctx.lineTo(vx + dr, vy);
+        ctx.lineTo(vx, vy + dr);
+        ctx.lineTo(vx - dr, vy);
+        ctx.closePath();
+        ctx.fill();
+        if (oneWaiting) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(vx, vy, pulseR * 0.85, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
     }
 
     for (let mi = 0; mi < monsters.length; mi++) {
@@ -28814,6 +31274,9 @@ if (typeof window !== 'undefined') {
     meteors = [];
     salvageCrates = [];
     duoTethers = [];
+    coopRaidEvents = [];
+    coopDuoFrenzyTimer = 0;
+    initCoopVaults();
     bossRushState = null;
     globalBossUltMutexTimer = 0;
     voidObeliskShredTimer = 0;
@@ -29092,6 +31555,16 @@ if (typeof window !== 'undefined') {
       if ((m.primers.volt || 0) > 0) pMask |= 4;
       if ((m.primers.void || 0) > 0) pMask |= 8;
     }
+    const affCode = m.coopAffix === 'flank' ? 1 : m.coopAffix === 'link' ? 2 : m.coopAffix === 'polarity' ? 3 : 0;
+    const polCode = m.polarityElem === 'frost' ? 1 : m.polarityElem === 'volt' ? 2 : m.polarityElem === 'void' ? 3 : 0;
+    const extraMask =
+      affCode |
+      (polCode << 2) |
+      (m.polarityBroken ? 16 : 0) |
+      ((m.totemShieldCount || 0) > 0 ? 32 : 0) |
+      ((m.cantorShieldTimer || 0) > 0 ? 64 : 0) |
+      ((m.brittleTimer || 0) > 0 ? 128 : 0) |
+      ((m.blightTimer || 0) > 0 ? 256 : 0);
     return [
       m.netId,
       m.type,
@@ -29111,8 +31584,88 @@ if (typeof window !== 'undefined') {
       pMask,
       (m.enraged ? 1 : 0) | (m.act2ShieldActive ? 2 : 0) | (m.invading ? 4 : 0) | (m.isSummonedBoss ? 8 : 0),
       m.name || '',
-      m.pendingUlt ? (m.pendingUlt.id || '') : ''
+      m.pendingUlt ? (m.pendingUlt.id || '') : '',
+      Math.round((m.chargeAngle || 0) * 100) / 100,
+      extraMask,
+      m.linkNetId || 0,
+      Math.round((m.facingAngle || 0) * 100) / 100
     ];
+  }
+
+  function decodeMonsterCoopExtras(m, t) {
+    if (typeof t[19] === 'number') m.chargeAngle = t[19];
+    const em = t[20] || 0;
+    const affCode = em & 3;
+    m.coopAffix = affCode === 1 ? 'flank' : affCode === 2 ? 'link' : affCode === 3 ? 'polarity' : null;
+    const polCode = (em >> 2) & 3;
+    m.polarityElem = affCode === 3 ? (polCode === 1 ? 'frost' : polCode === 2 ? 'volt' : polCode === 3 ? 'void' : 'burn') : null;
+    m.polarityBroken = !!(em & 16);
+    m.totemShieldCount = (em & 32) ? 1 : 0;
+    m.cantorShieldTimer = (em & 64) ? 0.5 : 0;
+    m.brittleTimer = (em & 128) ? 2.0 : 0;
+    m.blightTimer = (em & 256) ? 2.0 : 0;
+    m.linkNetId = t[21] || 0;
+    if (typeof t[22] === 'number') m.facingAngle = t[22];
+  }
+
+  function packCoopRaidEvents() {
+    if (!coopRaidEvents || coopRaidEvents.length === 0) return undefined;
+    const out = [];
+    for (let i = 0; i < coopRaidEvents.length; i++) {
+      const ev = coopRaidEvents[i];
+      if (ev.k === 'soak') {
+        out.push([0, ev.id, Math.round(ev.x), Math.round(ev.y), Math.round(ev.r || 70), Math.round(ev.t * 10) / 10, ev.maxT || 4.8, ev.soaked ? 1 : 0, ev.bossId || 0]);
+      } else if (ev.k === 'mark') {
+        out.push([1, ev.id, ev.pid, ev.bossId || 0, Math.round(ev.t * 10) / 10, ev.maxT || 5.0]);
+      }
+    }
+    return out.length > 0 ? out : undefined;
+  }
+
+  function unpackCoopRaidEvents(arr) {
+    if (!Array.isArray(arr) || arr.length === 0) {
+      coopRaidEvents.length = 0;
+      return;
+    }
+    const next = [];
+    for (let i = 0; i < arr.length; i++) {
+      const it = arr[i];
+      if (!Array.isArray(it)) continue;
+      if (it[0] === 0) {
+        next.push({ k: 'soak', id: it[1], x: it[2], y: it[3], r: it[4] || 70, t: it[5] || 0, maxT: it[6] || 4.8, soaked: !!it[7], bossId: it[8] || 0 });
+      } else if (it[0] === 1) {
+        next.push({ k: 'mark', id: it[1], pid: it[2], bossId: it[3] || 0, t: it[4] || 0, maxT: it[5] || 5.0 });
+      }
+    }
+    coopRaidEvents = next;
+  }
+
+  function packCoopVaultStates() {
+    if (!coopVaults || coopVaults.length === 0) return undefined;
+    return coopVaults.map(v => [
+      v.id,
+      Math.round((v.prog || 0) * 100) / 100,
+      Math.round((v.cd || 0) * 10) / 10,
+      (v.p1On ? 1 : 0) | (v.p2On ? 2 : 0) | (v.aOn ? 4 : 0) | (v.bOn ? 8 : 0)
+    ]);
+  }
+
+  function unpackCoopVaultStates(arr) {
+    if (!Array.isArray(arr)) return;
+    if (coopVaults.length === 0) initCoopVaults();
+    for (let i = 0; i < arr.length; i++) {
+      const it = arr[i];
+      if (!Array.isArray(it)) continue;
+      const vs = coopVaultById[it[0]];
+      if (!vs) continue;
+      vs.prog = it[1] || 0;
+      vs.cd = it[2] || 0;
+      const fl = it[3] || 0;
+      vs.p1On = !!(fl & 1);
+      vs.p2On = !!(fl & 2);
+      vs.aOn = !!(fl & 4);
+      vs.bOn = !!(fl & 8);
+    }
   }
 
   function buildKeyframe(scope) {
@@ -29160,7 +31713,10 @@ if (typeof window !== 'undefined') {
       sg: surgeMap,
       rf: refMap,
       ae: activeEvent ? { id: activeEvent.id, t: Math.round(activeEvent.timer * 10) / 10, mt: activeEvent.maxTimer } : null,
-      sc: salvageCrates.map(c => ({ o: c.ownerId, n: c.ownerName, x: Math.round(c.x), y: Math.round(c.y), t: Math.round(c.timer * 10) / 10, dw: Math.round(c.dwell * 100) / 100 }))
+      sc: salvageCrates.map(c => ({ o: c.ownerId, n: c.ownerName, x: Math.round(c.x), y: Math.round(c.y), t: Math.round(c.timer * 10) / 10, dw: Math.round(c.dwell * 100) / 100 })),
+      co: packCoopRaidEvents(),
+      vp: packCoopVaultStates(),
+      df: Math.round((coopDuoFrenzyTimer || 0) * 10) / 10
     };
   }
 
@@ -29206,6 +31762,9 @@ if (typeof window !== 'undefined') {
     if (Array.isArray(kf.sc)) {
       salvageCrates = kf.sc.map(c => ({ ownerId: c.o, ownerName: c.n, x: c.x, y: c.y, timer: c.t, dwell: c.dw || 0, items: [] }));
     }
+    unpackCoopRaidEvents(kf.co);
+    unpackCoopVaultStates(kf.vp);
+    if (typeof kf.df === 'number') coopDuoFrenzyTimer = kf.df;
     coopSession.guestSnapshotActive = true;
     renderWeaponDock();
     updateCombatControlsUI();
@@ -29258,8 +31817,19 @@ if (typeof window !== 'undefined') {
       wobble: Math.random() * 6,
       lungeX: 0,
       lungeY: 0,
-      pendingUlt: t[18] ? { id: t[18], name: t[18].replace(/_/g, ' ').toUpperCase(), radius: def.isFinalBoss ? 320 : 230, color: def.projColor || '#fde047' } : null
+      pendingUlt: t[18] ? { id: t[18], name: t[18].replace(/_/g, ' ').toUpperCase(), radius: def.isFinalBoss ? 320 : 230, color: def.projColor || '#fde047' } : null,
+      chargeAngle: 0,
+      coopAffix: null,
+      polarityElem: null,
+      polarityBroken: false,
+      linkNetId: 0,
+      facingAngle: 0,
+      totemShieldCount: 0,
+      cantorShieldTimer: 0,
+      brittleTimer: 0,
+      blightTimer: 0
     };
+    decodeMonsterCoopExtras(m, t);
     return m;
   }
 
@@ -29439,7 +32009,10 @@ if (typeof window !== 'undefined') {
       sg: sgSync,
       rf: rfSync,
       ae: activeEvent ? { id: activeEvent.id, t: Math.round(activeEvent.timer * 10) / 10, mt: activeEvent.maxTimer } : null,
-      sc: salvageCrates.length > 0 ? salvageCrates.map(c => ({ o: c.ownerId, n: c.ownerName, x: Math.round(c.x), y: Math.round(c.y), t: Math.round(c.timer * 10) / 10, dw: Math.round(c.dwell * 100) / 100 })) : undefined
+      sc: salvageCrates.length > 0 ? salvageCrates.map(c => ({ o: c.ownerId, n: c.ownerName, x: Math.round(c.x), y: Math.round(c.y), t: Math.round(c.timer * 10) / 10, dw: Math.round(c.dwell * 100) / 100 })) : undefined,
+      co: packCoopRaidEvents(),
+      vp: packCoopVaultStates(),
+      df: coopDuoFrenzyTimer > 0 ? (Math.round(coopDuoFrenzyTimer * 10) / 10) : 0
     });
   }
 
@@ -29495,6 +32068,8 @@ if (typeof window !== 'undefined') {
           existing.invading = !!(flags & 4);
           if (t[17]) existing.name = t[17];
           existing.pendingUlt = t[18] ? { id: t[18], name: t[18].replace(/_/g, ' ').toUpperCase(), radius: existing.isFinalBoss ? 320 : 230, color: existing.color || '#fde047' } : null;
+          if (!t[18]) existing.ultTargets = null;
+          decodeMonsterCoopExtras(existing, t);
         } else {
           monsters.push(createClientMonsterFromTuple(t));
         }
@@ -29578,6 +32153,9 @@ if (typeof window !== 'undefined') {
     } else {
       salvageCrates.length = 0;
     }
+    unpackCoopRaidEvents(sn.co);
+    unpackCoopVaultStates(sn.vp);
+    if (typeof sn.df === 'number') coopDuoFrenzyTimer = sn.df;
     coopSession.guestSnapshotActive = true;
   }
 
@@ -29616,6 +32194,38 @@ if (typeof window !== 'undefined') {
         duoTethers.push({ x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, color: d.col || '#fde047', life: 0.48, maxLife: 0.48 });
         if (d.mx !== undefined) spawnHitRing(d.mx, d.my, 72, d.col || '#fde047', 6, 0.35);
         SFX.playStatusChainZap();
+      } else if (d.k === 'bult_warn') {
+        const bBoss = monsters.find(mm => mm.netId === d.bn);
+        if (bBoss && Array.isArray(d.z)) {
+          bBoss.ultTargets = d.z.map(zz => ({ x: zz[0], y: zz[1], radius: zz[2] || 135, element: zz[3] || 'void', color: zz[4] || '#fde047' }));
+        }
+      } else if (d.k === 'bult') {
+        const bFx = {
+          type: d.t || 'boss_ult',
+          x: d.x || 0,
+          y: d.y || 0,
+          radius: d.r || 220,
+          color: d.col || '#f43f5e',
+          life: d.d || 1.0,
+          maxLife: d.d || 1.0
+        };
+        if (typeof d.a === 'number') bFx.angle = d.a;
+        if (d.rc) bFx.rayCount = d.rc;
+        if (d.sc) bFx.shardCount = d.sc;
+        if (d.rf) bFx.riftCount = d.rf;
+        if (d.rg) bFx.ringCount = d.rg;
+        if (d.bn) { bFx.bossName = d.bn; bFx.width = 46; bFx.height = 112; }
+        if (Array.isArray(d.pl)) {
+          bFx.pools = d.pl.map(p => ({ x: p[0], y: p[1], radius: p[2] || 56 }));
+          bFx.poolCount = bFx.pools.length;
+        }
+        if (Array.isArray(d.z)) {
+          bFx.zones = d.z.map(zz => ({ x: zz[0], y: zz[1], radius: zz[2] || 135, element: zz[3] || 'void', color: zz[4] || '#fde047' }));
+        }
+        bossUltFx.push(bFx);
+        if (isOnScreen(bFx.x, bFx.y, 580) && SFX && typeof SFX.playBossUlt === 'function') {
+          SFX.playBossUlt(d.bt || 'worldEater');
+        }
       } else if (d.k === 'sfx') {
         if (d.s === 'death') SFX.playDeath();
         else if (d.s === 'sell') SFX.playSell(d.v || 1);
@@ -29654,15 +32264,15 @@ if (typeof window !== 'undefined') {
       let hpFactor = 1.0;
       let postFactor = 1.0;
       if (m.isFinalBoss) {
-        hpFactor = sc.weHp || 1.75;
-        postFactor = sc.wePosture || 1.6;
+        hpFactor = sc.weHp || 2.45;
+        postFactor = sc.wePosture || 2.15;
       } else if (m.isApex || m.isBoss) {
-        hpFactor = sc.bossHp || 1.65;
-        postFactor = sc.bossPosture || 1.55;
+        hpFactor = sc.bossHp || 2.25;
+        postFactor = sc.bossPosture || 2.05;
       } else if (m.isRiftAnchor) {
-        hpFactor = sc.weAnchorHp || 1.5;
+        hpFactor = sc.weAnchorHp || 2.0;
       } else if (!m.isGoblin && !m.isTotem) {
-        hpFactor = sc.mobHp || 1.35;
+        hpFactor = sc.mobHp || 1.95;
       }
       if (hpFactor !== 1.0) {
         const ratio = m.hp / Math.max(1, m.maxHp);
@@ -29825,6 +32435,19 @@ if (typeof window !== 'undefined') {
     if (coopSession.joinBossTimer > 0) {
       coopSession.joinBossTimer = Math.max(0, coopSession.joinBossTimer - dt);
       if (coopSession.joinBossTimer <= 0 && elCoopJoinBossBanner) elCoopJoinBossBanner.hidden = true;
+    }
+    if (coopDuoFrenzyTimer > 0) {
+      coopDuoFrenzyTimer = Math.max(0, coopDuoFrenzyTimer - dt);
+    }
+    for (let ri = coopRaidEvents.length - 1; ri >= 0; ri--) {
+      coopRaidEvents[ri].t = Math.max(0, (coopRaidEvents[ri].t || 0) - dt);
+    }
+    if (coopDuoFrenzyTimer > 0) {
+      coopDuoFrenzyTimer = Math.max(0, coopDuoFrenzyTimer - dt);
+    }
+    if (gameMode === 'coop_host') {
+      updateCoopVaults(dt);
+      updateCoopRaidEvents(dt);
     }
 
     const lp = localPlayer;
@@ -30001,6 +32624,9 @@ if (typeof window !== 'undefined') {
       };
     }
 
+    // Atomically swap world geometry to expanded Co-op 2.0 layout BEFORE resetRuntimeWorld / applyKeyframe!
+    applyWorldLayout('coop');
+
     const savedAudio = {
       soundEnabled: state.soundEnabled,
       musicEnabled: state.musicEnabled,
@@ -30082,10 +32708,16 @@ if (typeof window !== 'undefined') {
     if (window.GAME_COOP && typeof GAME_COOP.leaveRoom === 'function') {
       GAME_COOP.leaveRoom(true);
     }
+    // Atomically restore untouched Solo 4200x3600 layout BEFORE loadGame() & resetRuntimeWorld()!
+    applyWorldLayout('solo');
     gameMode = 'solo';
     players = [player];
     localPlayer = player;
     remotePlayer = null;
+    coopVaults = [];
+    coopVaultById = Object.create(null);
+    coopRaidEvents = [];
+    coopDuoFrenzyTimer = 0;
     coopSession.status = 'idle';
     coopSession.roomCode = '';
     coopSession.partnerConnected = false;
@@ -30100,6 +32732,8 @@ if (typeof window !== 'undefined') {
     if (elCoopNetBanner) elCoopNetBanner.hidden = true;
     if (elCoopJoinBossBanner) elCoopJoinBossBanner.hidden = true;
     if (elCoopPingDock) elCoopPingDock.hidden = true;
+    if (elCoopFrenzyPill) { elCoopFrenzyPill.classList.remove('active'); elCoopFrenzyPill.hidden = true; }
+    if (elCoopVaultAlert) { elCoopVaultAlert.classList.remove('active'); elCoopVaultAlert.hidden = true; }
     setCoopPingMenuOpen(false);
     if (elCoopModal) elCoopModal.hidden = true;
 
